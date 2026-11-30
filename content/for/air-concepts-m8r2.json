@@ -1,0 +1,36 @@
+{
+  "slug": "air-concepts-m8r2",
+  "business": "Air Concepts",
+  "headline": "be the first call when someone's ac dies tonight",
+  "greeting": "kelly",
+  "website": "airconcepts.com",
+  "checkedOn": "2026-11-30",
+  "findings": [
+    {
+      "outcome": "chatgpt names you with your real 4.9 stars",
+      "title": "chatgpt lists you last, at 4.5 stars",
+      "what": "i asked chatgpt \"my ac stopped working tonight, who should i call for ac repair in anaheim?\" it gave 4 shops. you were 4th, shown at 4.5 stars. google has you at 4.9 from 1,174 reviews.",
+      "why": "more people ask chatgpt now instead of searching, and most call the first name it gives them.",
+      "fix": "put your real numbers (4.9 stars, 1,174 reviews, open 24/7) in plain text on your site and listings, so chatgpt reads the right ones."
+    },
+    {
+      "outcome": "people searching \"ac repair anaheim\" see you, not just 5-review listings",
+      "title": "google maps didn't show you for \"ac repair anaheim ca\"",
+      "what": "when i searched that on 11/30, you weren't in the top 20 places, even though you're in anaheim with 1,174 reviews. a few of the top spots went to listings with 5 to 32 reviews.",
+      "why": "people with a broken ac call one of the first few places they see. results move with where the person searches from, so this is one snapshot, not a final rank.",
+      "fix": "check your google profile categories, service area and services against the shops that do show up, and fill the gaps."
+    },
+    {
+      "outcome": "a missed call at 9pm becomes a text thread, not a lost job",
+      "title": "you're listed as open 24 hours",
+      "what": "google and chatgpt both tell people you're open 24/7.",
+      "why": "that's a big reason people call you at night. any call that goes to voicemail usually goes to the next number on the list.",
+      "fix": "when a call isn't picked up, text the caller back within a few seconds (\"sorry we missed you, what's going on?\") so they wait for you instead of calling the next shop."
+    }
+  ],
+  "plan": [
+    "chatgpt and google show your 4.9 stars and 24/7 service.",
+    "every missed call on your main number gets a text back in seconds.",
+    "in 2 weeks you get a before and after of both."
+  ]
+}

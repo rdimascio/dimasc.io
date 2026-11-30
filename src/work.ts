@@ -1,5 +1,6 @@
 import type { CaseStudy } from "./content";
 import { LOGO_SOURCE_DIR, logoOutputDir } from "./logos";
+import { SHOP_ASSET_DIR, SHOP_ASSET_SOURCE_DIR } from "./shops";
 import { CONTACT_EMAIL } from "./site";
 
 export const WORK_ROUTE = "/work";
@@ -15,6 +16,7 @@ export const STATIC_ASSET_DIRS = [
   { from: SCREENSHOT_SOURCE_DIR, to: SCREENSHOT_DIR, extensions: [".webp"] },
   { from: LOGO_SOURCE_DIR, to: logoOutputDir(), extensions: [".svg"] },
   { from: DEMO_SOURCE_DIR, to: DEMO_DIR, extensions: [".mp4", ".webp"] },
+  { from: SHOP_ASSET_SOURCE_DIR, to: SHOP_ASSET_DIR, extensions: [".jpg", ".webp", ".mp4", ".png"] },
 ] as const;
 
 export function demoSrc(fileName: string): string {
