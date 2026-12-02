@@ -1,4 +1,5 @@
 import { serviceRoute } from "./services";
+import { SHOP_ASSET_DIR, SHOP_ROBOTS_HEADER, SHOP_ROUTE_PREFIX } from "./shops";
 
 export const SITE_HOST = "dimasc.io";
 export const SITE_URL = `https://${SITE_HOST}`;
@@ -104,5 +105,6 @@ export const HEADERS_FILE = [
   "  X-Content-Type-Options: nosniff",
   ...PRELOADED_FONTS.map((font) => `  Link: <${font}>; rel=preload; as=font; type="font/woff2"; crossorigin`),
   ...IMMUTABLE_PATHS.flatMap((path) => [path, `  Cache-Control: public, max-age=${ONE_YEAR_SECONDS}, immutable`]),
+  ...[`${SHOP_ROUTE_PREFIX}/*`, `/${SHOP_ASSET_DIR}/*`].flatMap((path) => [path, `  ${SHOP_ROBOTS_HEADER}`]),
   "",
 ].join("\n");

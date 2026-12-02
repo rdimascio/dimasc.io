@@ -76,7 +76,11 @@ const onBuilt: BuildHook = async ({ outDir, sites }) => {
   }
 
   for (const dir of STATIC_ASSET_DIRS) {
-    for (const fileName of await readdir(dir.from)) {
+    const fileNames = await readdir(dir.from).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return [] as string[];
+      throw error;
+    });
+    for (const fileName of fileNames) {
       if (!dir.extensions.some((extension) => fileName.endsWith(extension))) continue;
       const bytes = await Bun.file(path.join(dir.from, fileName)).arrayBuffer();
       await site.sink(`${dir.to}/${fileName}`, new Uint8Array(bytes));
