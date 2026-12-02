@@ -32,6 +32,8 @@ import { CHECK_SENT_ROUTE } from "./check";
 import { makeCaseStudy, makeWorkIndex, makeWorkRequest } from "./ui/work";
 import { previewDraftsFromEnv } from "./preview";
 import { WORK_REQUEST_ROUTE, WORK_ROUTE } from "./work";
+import { loadShopAudits, shopOgImage, shopRoute } from "./shops";
+import { makeShopPage, shopDescription, shopTitle } from "./ui/shop";
 
 export { canonicalUrl, SITE_URL };
 
@@ -89,6 +91,7 @@ function withFeedLink(metadata: PageMetadata): PageMetadata {
 
 const NOINDEX = { name: "robots", content: "noindex" } as const;
 const NOINDEX_FOLLOW = { name: "robots", content: "noindex, follow" } as const;
+const NOINDEX_NOFOLLOW = { name: "robots", content: "noindex, nofollow" } as const;
 
 export const SERVICES_TITLE = `website services for small businesses · ${SITE_NAME}`;
 export const ORANGE_COUNTY_TITLE = `small business website help, ${SERVICE_AREA_SHORT} ca · ${SITE_NAME}`;
@@ -118,13 +121,14 @@ export async function buildAppConfig(
   options: BuildOptions = { previewDrafts: previewDraftsFromEnv() },
 ): Promise<LestoAppConfig> {
   const { db } = await openSqlite(":memory:");
-  const [studies, steps, plans, faq, experience, articles] = await Promise.all([
+  const [studies, steps, plans, faq, experience, articles, shops] = await Promise.all([
     loadAllCaseStudies(),
     loadProcess(),
     loadPlans(),
     loadFaq(),
     loadExperience(),
     loadArticles(options.previewDrafts),
+    loadShopAudits(),
   ]);
 
   let app = lesto()
@@ -139,7 +143,22 @@ export async function buildAppConfig(
       static: true,
       component: makeAgentsSent(),
       metadata: () => routeMetadata({ title: `got it · ${SITE_NAME}`, description: AGENTS_SENT_HEADLINE, route: AGENTS_SENT_ROUTE, type: "website" }),
-    })
+    });
+
+  for (const shop of shops) {
+    const route = shopRoute(shop.slug);
+    app = app.page(route, {
+      static: true,
+      component: makeShopPage(shop),
+      metadata: () =>
+        withMeta(
+          seoMetadata({ title: shopTitle(shop), description: shopDescription(shop), route, type: "website", image: shopOgImage(shop) }),
+          [NOINDEX_NOFOLLOW],
+        ),
+    });
+  }
+
+  app = app
     .layout(makeSiteLayout({ work: studies.length > 0, articles: articles.length > 0 }))
     .page("/", {
       static: true,
