@@ -68,8 +68,16 @@ export function shopOgImage(audit: { slug: string; business: string; headline: s
   };
 }
 
+async function listJsonFiles(dir: string): Promise<string[]> {
+  const entries = await readdir(dir).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [] as string[];
+    throw error;
+  });
+  return entries.filter((fileName) => fileName.endsWith(".json"));
+}
+
 export async function loadShopAudits(dir: string = SHOP_DATA_DIR): Promise<ShopAudit[]> {
-  const files = (await readdir(dir)).filter((fileName) => fileName.endsWith(".json"));
+  const files = await listJsonFiles(dir);
   const audits = await Promise.all(
     files.map(async (fileName) => {
       const parsed = shopAuditSchema.safeParse(await Bun.file(path.join(dir, fileName)).json());
