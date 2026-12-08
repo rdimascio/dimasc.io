@@ -1,8 +1,19 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { ABOUT_ROUTE, CONTACT_EMAIL, GITHUB_URL, introCallHref, introCallLabel, PRIVACY_ROUTE, SERVICE_AREA_COPY, SITE_NAME, SITE_NAME_PROPER } from "../site";
+import {
+  ABOUT_ROUTE,
+  CONTACT_EMAIL,
+  GITHUB_URL,
+  LIST_CTA_SHORT,
+  listHref,
+  PERSONA_TITLE,
+  PRIVACY_ROUTE,
+  SERVICE_AREA_COPY,
+  SITE_NAME,
+  SITE_NAME_PROPER,
+  WORKSHOP_ROUTE,
+} from "../site";
 import { ARTICLES_ROUTE } from "../content";
-import { ORANGE_COUNTY_ROUTE, serviceRoute, SERVICES, SERVICES_ROUTE } from "../services";
 import { WORK_ROUTE } from "../work";
 import { PixelWordmark } from "./pixel-wordmark";
 import { Signature } from "./signature";
@@ -72,20 +83,20 @@ function ContactBand(): ReactElement {
   return (
     <section className="night" aria-labelledby="contact-title">
       <div className={`${WIDTH} pt-24 sm:pt-32 pb-16`}>
-        <Eyebrow>not sure yet?</Eyebrow>
+        <Eyebrow>the first workshop</Eyebrow>
         <h2
           className="reveal mt-8 mb-0 text-[clamp(2.6rem,8vw,7.4rem)] leading-[0.92] tracking-[-0.055em] font-medium max-w-[14ch]"
           id="contact-title"
         >
-          free 15-min call. <span className="serif text-accent">one clear</span> next step.
+          hear the date <span className="serif text-accent">before anyone</span> else.
         </h2>
         <div className="mt-14 grid gap-8 md:grid-cols-12 items-end">
           <p className="md:col-span-5 m-0 text-muted text-[1.1rem] leading-relaxed max-w-[28rem]">
-            tell me what's broken or slowing you down. i'll tell you if a quick fix, care, monthly help or one project makes sense, or if you need me at all.
+            no price or date yet. the list hears both first, and you can still say no. questions? email me.
           </p>
           <div className="md:col-span-7 flex flex-wrap gap-3 md:justify-end">
-            <ArrowLink href={introCallHref()} tone="accent">
-              {introCallLabel()}
+            <ArrowLink href={listHref()} tone="accent">
+              {LIST_CTA_SHORT}
             </ArrowLink>
             <a className="inline-flex items-center rounded-full border border-line px-6 py-3 font-medium hover:border-ink" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
@@ -105,10 +116,9 @@ export interface NavSections {
 type NavSection = keyof NavSections | "always";
 
 const NAV: readonly { label: string; href: string; section: NavSection; hideNarrow: boolean }[] = [
-  { label: "services", href: SERVICES_ROUTE, section: "always", hideNarrow: true },
+  { label: "the workshop", href: WORKSHOP_ROUTE, section: "always", hideNarrow: true },
   { label: "past work", href: WORK_ROUTE, section: "work", hideNarrow: true },
   { label: "articles", href: ARTICLES_ROUTE, section: "articles", hideNarrow: true },
-  { label: "how it works", href: "/#how-it-works", section: "always", hideNarrow: true },
   { label: "about", href: ABOUT_ROUTE, section: "always", hideNarrow: false },
 ];
 
@@ -119,37 +129,22 @@ function visibleNav(sections: NavSections): typeof NAV {
 function Footer({ sections }: { sections: NavSections }): ReactElement {
   const links = [
     ...visibleNav(sections).map((item) => ({ label: item.label, href: item.href })),
-    { label: "prices", href: "/#pricing" },
-    { label: "one-project jobs", href: "/process" },
     { label: "github", href: GITHUB_URL },
     { label: "email", href: `mailto:${CONTACT_EMAIL}` },
     { label: "privacy", href: PRIVACY_ROUTE },
-  ];
-  const serviceLinks = [
-    ...SERVICES.map((service) => ({ label: service.name, href: serviceRoute(service.slug) })),
-    { label: SERVICE_AREA_COPY, href: ORANGE_COUNTY_ROUTE },
   ];
   return (
     <footer className="night">
       <div className={`${WIDTH} pt-10`}>
         <div className="border-t border-line pt-8 grid gap-8 md:grid-cols-12">
           <p className="md:col-span-5 m-0 text-muted max-w-[22rem]">
-            {`website help from a senior software engineer, for small businesses in ${SERVICE_AREA_COPY} + anywhere in the us. built + tested by me.`}
+            {`${PERSONA_TITLE}. i teach small business owners in ${SERVICE_AREA_COPY} + anywhere in the us to build + run their own website w/ ai.`}
           </p>
           <div className="md:col-span-7 flex flex-col gap-4">
             <ul className="m-0 p-0 list-none flex flex-wrap gap-x-8 gap-y-1 md:justify-end">
               {links.map((link) => (
                 <li key={link.label}>
                   <a className="link-underline inline-block py-2 text-ink" href={link.href}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <ul aria-label="services" className="m-0 p-0 list-none flex flex-wrap gap-x-6 gap-y-1 md:justify-end text-[0.92rem]">
-              {serviceLinks.map((link) => (
-                <li key={link.href}>
-                  <a className="link-underline inline-block py-2 text-muted hover:text-ink" href={link.href}>
                     {link.label}
                   </a>
                 </li>
@@ -247,8 +242,8 @@ function SiteLayout({ children, sections }: { children: ReactNode; sections: Nav
                 {item.label}
               </a>
             ))}
-            <a className="rounded-full bg-ink text-bg px-4 py-2 font-medium hover:bg-accent hover:text-on-accent transition-colors" href="/#pricing">
-              prices
+            <a className="rounded-full bg-ink text-bg px-4 py-2 font-medium hover:bg-accent hover:text-on-accent transition-colors" href={listHref()}>
+              {LIST_CTA_SHORT}
             </a>
           </nav>
         </div>

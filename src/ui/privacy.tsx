@@ -6,8 +6,8 @@ import { JsonLd } from "./json-ld";
 import { Eyebrow, HEADING, LEDE, PAGE } from "./layout";
 
 export const PRIVACY_TITLE = "privacy";
-export const PRIVACY_LEDE = "short version: i keep what you send me through the site check form, and not much else.";
-export const PRIVACY_DESCRIPTION = "what the site check form collects, where it goes, how google ad clicks are measured + how to get your info deleted.";
+export const PRIVACY_LEDE = "short version: i keep what you send me through the workshop list form, and not much else.";
+export const PRIVACY_DESCRIPTION = "what the workshop list form collects, where it goes, how google ad clicks are measured + how to get your info deleted.";
 
 export const NO_SCRIPTS_LINE = "no analytics scripts, no ad tracking scripts + no ad cookies. the site doesn't set any cookies of its own.";
 export const SERVER_COUNTING_LINE = "i count page views, form use + the two link clicks on the agents page (kit + repo check) on the server, with no cookies + no personal data.";
@@ -35,7 +35,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   },
   {
     title: "where it goes",
-    body: <>it's stored on cloudflare, which runs this site, and emailed to me. i use it to reply to you + do your site check. i don't sell it.</>,
+    body: <>it's stored on cloudflare, which runs this site, and emailed to me. i use it to email you about the workshop + reply to you. i don't sell it.</>,
   },
   {
     title: "google ads",
@@ -58,7 +58,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     title: "bot checks",
     body: (
       <>
-        the forms use cloudflare turnstile to check you're a person and not a bot. it's the only script on the site, and it only loads on the two form pages (fix my website + agents).
+        the forms use cloudflare turnstile to check you're a person and not a bot. it's the only script on the site, and it only loads on the two form pages (the workshop + agents).
       </>
     ),
   },

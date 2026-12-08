@@ -1,116 +1,49 @@
 import type { CSSProperties, ReactElement } from "react";
 
-import { ARTICLES_ROUTE, type Article, type CaseStudy, type FaqItem, type Plan } from "../content";
+import { ARTICLES_ROUTE, type Article, type CaseStudy, type FaqItem, type Plan, type ProcessStep } from "../content";
 import { BRAND_LOGOS, logoSrc, opticalScale } from "../logos";
-import { HIRE_ANCHOR, introCallHref, planHref, QUICK_FIX_MINUTES, SERVICE_AREA_COPY, SITE_CHECK_CTA, SITE_CHECK_NAME, siteCheckHref } from "../site";
+import { AI_TOOLS_COPY, howHref, LIST_CTA, listHref, SERVICE_AREA_COPY, WORKSHOP_ROUTE } from "../site";
 import { homeGraph } from "../structured-data";
-import { PLAN_SERVICE, type PlanName, serviceBySlug, serviceRoute, SERVICES, SERVICES_ROUTE, type ServiceSlug } from "../services";
 import { WORK_ROUTE } from "../work";
-import { ABOUT_ROUTE, ArrowLink, Eyebrow, SectionHead, WIDTH } from "./layout";
+import { ArrowLink, Eyebrow, SectionHead, WIDTH } from "./layout";
 import { ArticleList } from "./articles";
 import { JsonLd } from "./json-ld";
+import { ProcessRows } from "./workshop";
 import { CaseStudyGrid, RequestNote } from "./work";
 
-export const START_HERE_LABEL = "start here";
 export const SINCE_YEAR = 2017;
-export const HERO_LEAD = `i've built websites + software since ${SINCE_YEAR}.`;
-export const HERO_TURN = "now i fix yours";
-export const CREDENTIALS = [
-  "tech lead on holt international's site.",
-  "front-end engineer on blackstone + stanford ecorner.",
-  `software engineer since ${SINCE_YEAR}, still full-time by day.`,
+export const HERO_LEAD = "a website is not software engineering.";
+export const HERO_TURN = "you can run yours";
+export const LEAVE_WITH = [
+  "a live site, on accounts in your name.",
+  `changes made by asking ${AI_TOOLS_COPY}.`,
+  "no developer on retainer to change your hours.",
 ] as const;
-export const SITE_CHECK_LINE = "i look through your whole site + send a plain list of what's broken.";
-export const QUICK_FIX_LINE = `fixes under ${QUICK_FIX_MINUTES} min: free.`;
-export const PRICING_TERMS = "no contracts. no hourly bills. pause or cancel anytime.";
-export const PROJECT_PRICE_LABEL = { price: "quoted", suffix: "up front" } as const;
-const COMPACT_PLAN_BULLETS = 4;
+export const NOT_SET_LINE = "the price + the first date are not set yet. the list hears both first.";
+export const HOW_LINK_LABEL = "how the workshop works";
+export const WORKSHOP_SECTION_ID = "workshop";
 
-export function hireAnchorLine(plans: readonly Plan[]): string | null {
-  const monthly = plans.find((plan) => plan.name === "monthly help")?.price;
-  if (monthly === undefined || monthly === null) return null;
-  return `a full-time web developer costs about ${formatPrice(HIRE_ANCHOR.monthly)} a month in pay alone (${HIRE_ANCHOR.source}). monthly help is ${formatPrice(monthly)}.`;
-}
+export const BARRIERS = [
+  { title: "the words", body: "hosting, dns, deploy. each one is a small step w/ a big name." },
+  { title: "the fear", body: "you can undo a change. once you've done it on purpose, the fear goes away." },
+  { title: "the bill", body: "a monthly retainer for edits an ai subscription can make for you." },
+] as const;
+
 const HOME_ARTICLE_COUNT = 3;
-
-const STEPS = [
-  { title: "get a free site check", body: "a plain list of what's broken." },
-  { title: "pick how we work", body: "care, monthly help or one project." },
-  { title: "check the finished work", body: "most small jobs are back in 2 business days." },
-] as const;
-
-export function formatPrice(price: number): string {
-  return `$${price.toLocaleString("en-US")}`;
-}
 
 function sectionIndex(position: number): string {
   return `(${String(position).padStart(2, "0")})`;
 }
 
-export function lowestPrice(plans: readonly Plan[]): number | null {
-  const prices = plans
-    .filter((plan) => plan.per === "month")
-    .map((plan) => plan.price)
-    .filter((price): price is number => price !== null);
-  return prices.length === 0 ? null : Math.min(...prices);
-}
-
-export function startingPricesLine(plans: readonly Plan[]): string {
-  const monthly = lowestPrice(plans);
-  const parts = [SITE_CHECK_NAME, ...(monthly === null ? [] : [`care from ${formatPrice(monthly)}/month`])];
-  return `${parts.join(", ")}, or one project for one price.`;
-}
-
-export function planCtaHref(plan: Plan): string {
-  return plan.price === null ? introCallHref() : planHref(plan.name);
-}
-
-function isPlanName(name: string): name is PlanName {
-  return Object.hasOwn(PLAN_SERVICE, name);
-}
-
-function planService(plan: Plan): ServiceSlug | undefined {
-  return isPlanName(plan.name) ? PLAN_SERVICE[plan.name] : undefined;
-}
-
-function PlanPrice({ plan }: { plan: Plan }): ReactElement {
-  const amount = "text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none tracking-[-0.055em] font-medium";
-  if (plan.price === null) {
-    return (
-      <p className="mt-8 mb-0 flex items-baseline gap-1.5">
-        <span className={`${amount} serif tracking-[-0.02em]`}>{PROJECT_PRICE_LABEL.price}</span>
-        <span className="text-muted">{PROJECT_PRICE_LABEL.suffix}</span>
-      </p>
-    );
-  }
-  return (
-    <p className="mt-8 mb-0 flex items-baseline gap-1.5">
-      <span className={amount}>{formatPrice(plan.price)}</span>
-      <span className="text-muted">{`/${plan.per}`}</span>
-    </p>
-  );
-}
-
-export function PlanCard({
-  plan,
-  showMore = true,
-  compact = false,
-}: {
-  plan: Plan;
-  showMore?: boolean;
-  compact?: boolean;
-}): ReactElement {
-  const more = showMore ? planService(plan) : undefined;
-  const quietTone = plan.price === null ? "bg-bg-soft border-line" : "bg-card border-line";
-  const tone = plan.featured ? "night border-line" : quietTone;
-  const features = compact ? plan.features.slice(0, COMPACT_PLAN_BULLETS) : plan.features;
+export function PlanCard({ plan }: { plan: Plan }): ReactElement {
+  const tone = plan.featured ? "night border-line" : "bg-card border-line";
   return (
     <div className={`reveal flex flex-col rounded-[28px] border p-8 sm:p-10 ${tone}`}>
-      <h3 className="m-0 text-[1.25rem] font-medium">{plan.name}</h3>
-      {compact ? null : <p className="mt-2 mb-0 text-muted">{plan.summary}</p>}
-      <PlanPrice plan={plan} />
-      <ul className="mt-9 mb-10 p-0 list-none flex flex-col border-t border-line">
-        {features.map((feature) => (
+      <h3 className="m-0 text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-0.045em] font-medium">{plan.name}</h3>
+      <p className="mt-4 mb-0 text-muted">{plan.summary}</p>
+      <p className="mt-6 mb-0 font-mono text-[0.8rem] tracking-[0.04em] text-accent">{plan.label}</p>
+      <ul className="mt-6 mb-10 p-0 list-none flex flex-col border-t border-line">
+        {plan.features.map((feature) => (
           <li className="flex gap-3 border-b border-line py-3.5" key={feature}>
             <span className="text-accent" aria-hidden="true">
               ✓
@@ -119,34 +52,9 @@ export function PlanCard({
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex flex-col items-start gap-4">
-        <ArrowLink href={planCtaHref(plan)} tone={plan.featured ? "accent" : "ink"}>
+      <div className="mt-auto">
+        <ArrowLink href={listHref()} tone={plan.featured ? "accent" : "ink"}>
           {plan.cta}
-        </ArrowLink>
-        {more === undefined ? null : (
-          <a className="link-underline inline-block py-2 text-[0.92rem] text-muted hover:text-ink" href={serviceRoute(more)}>
-            {`more about ${serviceBySlug(more).name}`}
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SiteCheckBand(): ReactElement {
-  return (
-    <div className="reveal rounded-[28px] border border-accent bg-card p-8 sm:p-10 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-      <div>
-        <span className="inline-block rounded-full bg-accent px-3 py-1 text-[0.72rem] font-medium text-on-accent">{START_HERE_LABEL}</span>
-        <h3 className="mt-5 mb-0 text-[clamp(2rem,4vw,3.2rem)] leading-none tracking-[-0.045em] font-medium">{SITE_CHECK_NAME}</h3>
-        <p className="mt-4 mb-0 text-[1.1rem] text-muted max-w-[34rem]">
-          {`${SITE_CHECK_LINE} `}
-          <span className="text-ink font-medium">{QUICK_FIX_LINE}</span>
-        </p>
-      </div>
-      <div>
-        <ArrowLink href={siteCheckHref()} tone="accent">
-          {SITE_CHECK_CTA}
         </ArrowLink>
       </div>
     </div>
@@ -194,7 +102,7 @@ function Hero(): ReactElement {
   return (
     <section className="hero flex flex-col">
       <div className={`${WIDTH} w-full flex-1 flex flex-col justify-center pt-8 sm:pt-12 pb-8 sm:pb-12`}>
-        <Eyebrow>{`for small businesses in ${SERVICE_AREA_COPY}`}</Eyebrow>
+        <Eyebrow>{`for small business owners in ${SERVICE_AREA_COPY}`}</Eyebrow>
         <h1 className="mt-6 sm:mt-8 mb-0 font-semibold leading-[0.98] tracking-[-0.055em] text-[clamp(2.6rem,7vw,7.4rem)] max-w-[14ch] md:max-w-[17ch] [text-wrap:balance]">
           <span className="hero-line">
             <span>
@@ -205,22 +113,25 @@ function Hero(): ReactElement {
           </span>
         </h1>
         <div className="mt-8 sm:mt-12 grid gap-7 md:grid-cols-12 md:items-end">
-          <ul className="md:col-span-7 m-0 p-0 list-none flex flex-col gap-1.5 text-[0.98rem] sm:text-[1.08rem] leading-snug text-muted">
-            {CREDENTIALS.map((line) => (
-              <li className="flex gap-2.5" key={line}>
-                <span className="text-accent" aria-hidden="true">
-                  ✓
-                </span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="md:col-span-7">
+            <p className="m-0 mb-3 text-[0.98rem] sm:text-[1.08rem] text-ink">a live 2-hour workshop. you leave w/:</p>
+            <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-[0.98rem] sm:text-[1.08rem] leading-snug text-muted">
+              {LEAVE_WITH.map((line) => (
+                <li className="flex gap-2.5" key={line}>
+                  <span className="text-accent" aria-hidden="true">
+                    ✓
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="md:col-span-5 flex flex-wrap items-center gap-x-5 gap-y-2 md:justify-end">
-            <ArrowLink href={siteCheckHref()} tone="accent">
-              {SITE_CHECK_CTA}
+            <ArrowLink href={listHref()} tone="accent">
+              {LIST_CTA}
             </ArrowLink>
-            <a className="link-underline inline-block py-2 text-muted hover:text-ink" href={ABOUT_ROUTE}>
-              about me
+            <a className="link-underline inline-block py-2 text-muted hover:text-ink" href={howHref()}>
+              {HOW_LINK_LABEL}
             </a>
           </div>
         </div>
@@ -230,53 +141,23 @@ function Hero(): ReactElement {
   );
 }
 
-function HelpWith(): ReactElement {
+function Barrier(): ReactElement {
   return (
     <section className={`${WIDTH} py-24 sm:py-32`}>
       <SectionHead
-        aside={
-          <a className="link-underline inline-block py-2 text-ink" href={SERVICES_ROUTE}>
-            all services
-          </a>
-        }
         index={sectionIndex(1)}
-        label="things i can help with"
-        title="the usual stuff that eats your week."
-      />
-      <ul className="m-0 p-0 list-none grid sm:grid-cols-2 gap-x-10 border-b border-line md:ml-[calc(33.333%+0.5rem)]">
-        {SERVICES.map((service) => (
-          <li className="reveal border-t border-line" key={service.slug}>
-            <a className="group flex items-center justify-between gap-4 py-5 text-[1.1rem] leading-snug tracking-[-0.01em] text-ink" href={serviceRoute(service.slug)}>
-              <span className="link-underline">{service.name}</span>
-              <span className="text-muted transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">
-                →
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function HowItWorks(): ReactElement {
-  return (
-    <section className={`${WIDTH} pb-24 sm:pb-32 scroll-mt-16`} id="how-it-works">
-      <SectionHead
-        index={sectionIndex(2)}
-        label="how it works"
+        label="the real problem"
         title={
           <>
-            tell me what needs doing. <span className="serif">i do it.</span>
+            the barrier is jargon + fear. <span className="serif text-muted">not skill.</span>
           </>
         }
       />
       <ol className="m-0 p-0 list-none grid gap-x-10 md:grid-cols-3">
-        {STEPS.map((step, index) => (
-          <li className="reveal border-t border-line py-8" key={step.title}>
-            <span className="font-mono text-[0.85rem] text-accent">{String(index + 1).padStart(2, "0")}</span>
-            <h3 className="m-0 mt-4 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-none tracking-[-0.045em] font-medium">{step.title}</h3>
-            <p className="m-0 mt-3 text-muted">{step.body}</p>
+        {BARRIERS.map((barrier) => (
+          <li className="reveal border-t border-line py-8" key={barrier.title}>
+            <h3 className="m-0 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-none tracking-[-0.045em] font-medium">{barrier.title}</h3>
+            <p className="m-0 mt-3 text-muted">{barrier.body}</p>
           </li>
         ))}
       </ol>
@@ -284,27 +165,46 @@ function HowItWorks(): ReactElement {
   );
 }
 
-function Pricing({ plans }: { plans: readonly Plan[] }): ReactElement {
-  const anchor = hireAnchorLine(plans);
+function HowItWorks({ steps }: { steps: readonly ProcessStep[] }): ReactElement {
   return (
-    <section className={`${WIDTH} pb-24 sm:pb-32 scroll-mt-16`} id="pricing">
+    <section className={`${WIDTH} pb-24 sm:pb-32 scroll-mt-16`} id="how-it-works">
       <SectionHead
-        index={sectionIndex(3)}
-        label="prices"
+        aside={
+          <a className="link-underline inline-block py-2 text-ink" href={WORKSHOP_ROUTE}>
+            the full rundown
+          </a>
+        }
+        index={sectionIndex(2)}
+        label={HOW_LINK_LABEL}
         title={
           <>
-            flat prices. <span className="serif text-muted">no surprises.</span>
+            about 2 hours. <span className="serif">one live site.</span>
           </>
         }
       />
-      <SiteCheckBand />
-      <div className="mt-6 grid gap-6 lg:grid-cols-3 items-stretch">
+      <ProcessRows steps={steps} />
+    </section>
+  );
+}
+
+function Offer({ plans }: { plans: readonly Plan[] }): ReactElement {
+  return (
+    <section className={`${WIDTH} pb-24 sm:pb-32 scroll-mt-16`} id={WORKSHOP_SECTION_ID}>
+      <SectionHead
+        index={sectionIndex(3)}
+        label="what's on offer"
+        title={
+          <>
+            one workshop. <span className="serif text-muted">plus free stuff.</span>
+          </>
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-2 items-stretch">
         {plans.map((plan) => (
-          <PlanCard key={plan.slug} compact plan={plan} showMore={false} />
+          <PlanCard key={plan.slug} plan={plan} />
         ))}
       </div>
-      <p className="mt-10 mb-0 text-center text-ink">{PRICING_TERMS}</p>
-      {anchor === null ? null : <p className="mt-2 mb-0 mx-auto max-w-[44rem] text-center text-[0.92rem] text-muted">{anchor}</p>}
+      <p className="mt-10 mb-0 text-center text-ink">{NOT_SET_LINE}</p>
     </section>
   );
 }
@@ -346,17 +246,17 @@ function LatestArticles({ articles }: { articles: readonly Article[] }): ReactEl
           </a>
         }
         label="articles"
-        title="stuff i've written."
+        title="free how-tos."
       />
       <ArticleList articles={articles.slice(0, HOME_ARTICLE_COUNT)} />
     </section>
   );
 }
 
-function Faq({ faq }: { faq: readonly FaqItem[] }): ReactElement {
+function Faq({ faq, index }: { faq: readonly FaqItem[]; index: string }): ReactElement {
   return (
     <section className={`${WIDTH} py-24 sm:py-32`}>
-      <SectionHead index={sectionIndex(5)} label="questions" title="stuff people ask." />
+      <SectionHead index={index} label="questions" title="stuff people ask." />
       <div className="md:ml-[calc(33.333%+0.5rem)] border-b border-line">
         {faq.map((item) => (
           <details className="group border-t border-line py-6" key={item.slug}>
@@ -377,38 +277,31 @@ function Faq({ faq }: { faq: readonly FaqItem[] }): ReactElement {
   );
 }
 
-export function Home({
-  studies,
-  plans,
-  faq,
-  articles,
-}: {
-  studies: readonly CaseStudy[];
-  plans: readonly Plan[];
-  faq: readonly FaqItem[];
-  articles: readonly Article[];
-}): ReactElement {
+export interface HomeContent {
+  readonly studies: readonly CaseStudy[];
+  readonly plans: readonly Plan[];
+  readonly steps: readonly ProcessStep[];
+  readonly faq: readonly FaqItem[];
+  readonly articles: readonly Article[];
+}
+
+export function Home({ studies, plans, steps, faq, articles }: HomeContent): ReactElement {
   return (
     <main>
       <JsonLd data={homeGraph(plans, faq)} />
       <Hero />
-      <HelpWith />
-      <HowItWorks />
-      <Pricing plans={plans} />
+      <Barrier />
+      <HowItWorks steps={steps} />
+      <Offer plans={plans} />
       <Work studies={studies} />
       <LatestArticles articles={articles} />
-      <Faq faq={faq} />
+      <Faq faq={faq} index={sectionIndex(5)} />
     </main>
   );
 }
 
-export function makeHome(
-  studies: readonly CaseStudy[],
-  plans: readonly Plan[],
-  faq: readonly FaqItem[],
-  articles: readonly Article[],
-): () => ReactElement {
+export function makeHome(content: HomeContent): () => ReactElement {
   return function BoundHome(): ReactElement {
-    return <Home articles={articles} faq={faq} plans={plans} studies={studies} />;
+    return <Home {...content} />;
   };
 }

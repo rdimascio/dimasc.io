@@ -7,7 +7,6 @@ import {
   OG_IMAGE_PATH,
   SERVICE_AREA,
   SERVICE_AREA_LABEL,
-  SITE_CHECK_NAME,
   SITE_NAME_PROPER,
   SITE_URL,
 } from "./site";
@@ -15,7 +14,6 @@ import {
 export type JsonLd = Readonly<Record<string, unknown>>;
 
 const SCHEMA_CONTEXT = "https://schema.org";
-const CURRENCY = "USD";
 const LANGUAGE = "en-US";
 const HOME_CRUMB = { name: "home", route: "/" } as const;
 
@@ -24,9 +22,8 @@ export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
-const BUSINESS_DESCRIPTION = `Website help from a senior software engineer, for small businesses in ${SERVICE_AREA_LABEL}: a free site check, care, monthly help and one-off projects.`;
-const SITE_CHECK_DESCRIPTION = "i look through your site + tell you what's broken. fixes under 30 min are free.";
-const JOB_TITLE = "Senior software engineer";
+const BUSINESS_DESCRIPTION = `A live workshop that teaches small business owners in ${SERVICE_AREA_LABEL} to build, launch and update their own website with ChatGPT, Claude or Gemini. Plus free articles and videos.`;
+const JOB_TITLE = "Chief agent orchestrator";
 
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
   "&amp;": "&",
@@ -55,41 +52,16 @@ function areaServed(): JsonLd[] {
   ];
 }
 
-function pricedPlans(plans: readonly Plan[]): (Plan & { price: number })[] {
-  return plans.filter((plan): plan is Plan & { price: number } => plan.price !== null);
-}
-
-function usd(price: number): string {
-  return `$${price.toLocaleString("en-US")}`;
-}
-
-function priceRange(plans: readonly Plan[]): string | undefined {
-  const prices = pricedPlans(plans).map((plan) => plan.price);
-  if (prices.length === 0) return undefined;
-  return `${usd(Math.min(...prices))}-${usd(Math.max(...prices))}`;
-}
-
-function monthlyPriceLd(price: string): JsonLd {
-  return { "@type": "UnitPriceSpecification", price, priceCurrency: CURRENCY, unitText: "MONTH" };
-}
-
-function offerLd(plan: Plan & { price: number }): JsonLd {
+function offerLd(plan: Plan): JsonLd {
   return {
     "@type": "Offer",
     name: plan.name,
     description: plan.summary,
-    price: String(plan.price),
-    priceCurrency: CURRENCY,
-    priceSpecification: monthlyPriceLd(String(plan.price)),
+    itemOffered: { "@type": "Service", name: plan.name, provider: ref(BUSINESS_ID) },
   };
 }
 
-export function siteCheckOfferLd(): JsonLd {
-  return { "@type": "Offer", name: SITE_CHECK_NAME, description: SITE_CHECK_DESCRIPTION, price: "0", priceCurrency: CURRENCY };
-}
-
 export function businessLd(plans: readonly Plan[]): JsonLd {
-  const range = priceRange(plans);
   return {
     "@type": "ProfessionalService",
     "@id": BUSINESS_ID,
@@ -101,8 +73,7 @@ export function businessLd(plans: readonly Plan[]): JsonLd {
     description: BUSINESS_DESCRIPTION,
     areaServed: areaServed(),
     founder: ref(PERSON_ID),
-    ...(range === undefined ? {} : { priceRange: range }),
-    makesOffer: [siteCheckOfferLd(), ...pricedPlans(plans).map(offerLd)],
+    makesOffer: plans.map(offerLd),
   };
 }
 
@@ -181,33 +152,6 @@ export function articleLd(article: Article): JsonLd {
     author: { "@type": "Person", "@id": PERSON_ID, name: SITE_NAME_PROPER, url: canonicalUrl(ABOUT_ROUTE) },
     publisher: ref(BUSINESS_ID),
     ...(article.tags.length === 0 ? {} : { keywords: article.tags.join(", ") }),
-  };
-}
-
-export interface ServiceLdInput {
-  readonly name: string;
-  readonly description: string;
-  readonly route: string;
-  readonly plan: Plan | undefined;
-}
-
-function providerLd(): JsonLd {
-  return { "@type": "ProfessionalService", "@id": BUSINESS_ID, name: SITE_NAME_PROPER, url: canonicalUrl("/") };
-}
-
-export function serviceLd(input: ServiceLdInput): JsonLd {
-  const plan = input.plan;
-  const priced = plan !== undefined && plan.price !== null ? { ...plan, price: plan.price } : undefined;
-  const offers = plan === undefined ? siteCheckOfferLd() : priced === undefined ? undefined : offerLd(priced);
-  return {
-    "@type": "Service",
-    name: input.name,
-    serviceType: input.name,
-    description: input.description,
-    url: canonicalUrl(input.route),
-    provider: providerLd(),
-    areaServed: areaServed(),
-    ...(offers === undefined ? {} : { offers }),
   };
 }
 

@@ -1,4 +1,3 @@
-import { serviceRoute } from "./services";
 import { SHOP_ASSET_DIR, SHOP_ROBOTS_HEADER, SHOP_ROUTE_PREFIX } from "./shops";
 
 export const SITE_HOST = "dimasc.io";
@@ -11,7 +10,8 @@ export const SERVICE_AREA_COPY = SERVICE_AREA_LABEL.toLowerCase();
 export const SERVICE_AREA_SHORT = SERVICE_AREA.county.toLowerCase();
 export const SITE_NAME = "ryan dimascio";
 export const SITE_NAME_PROPER = "Ryan DiMascio";
-export const SITE_TAGLINE = "website help for small businesses";
+export const SITE_TAGLINE = "learn to run your own website w/ ai";
+export const PERSONA_TITLE = "chief agent orchestrator @ dimasc.io";
 export const CONTACT_EMAIL = "ryan@dimasc.io";
 export const GITHUB_URL = "https://github.com/rdimascio";
 export const ABOUT_ROUTE = "/about";
@@ -40,31 +40,30 @@ export function introCallLabel(): string {
   return BOOKING_URL === null ? "email me to set up a call" : "book a 15-min call";
 }
 
-export function planHref(planName: string): string {
-  return mailto(planName);
+export const WORKSHOP_ROUTE = "/workshop";
+export const WORKSHOP_NAME = "the workshop";
+export const WORKSHOP_HOURS = 2;
+export const AI_TOOLS = ["chatgpt", "claude", "gemini"] as const;
+export const AI_TOOLS_COPY = `${AI_TOOLS.slice(0, -1).join(", ")} or ${AI_TOOLS.at(-1)}`;
+export const FIRST_AUDIENCE = "hvac, electrical, plumbing + roofing shops";
+export const LIST_CTA = "get on the list for the first workshop";
+export const LIST_CTA_SHORT = "get on the list";
+export const LIST_ANCHOR = "list";
+export const HOW_ANCHOR = "how";
+
+export function listHref(): string {
+  return `${WORKSHOP_ROUTE}#${LIST_ANCHOR}`;
 }
 
-export const QUICK_FIX_MINUTES = 30;
-export const SITE_CHECK_NAME = "free site check";
-export const SITE_CHECK_CTA = "get a free site check";
-
-export const SITE_CHECK_PAGE = serviceRoute("fix-my-website");
-export const SITE_CHECK_ANCHOR = "check";
-
-export function siteCheckHref(): string {
-  return `${SITE_CHECK_PAGE}#${SITE_CHECK_ANCHOR}`;
+export function howHref(): string {
+  return `${WORKSHOP_ROUTE}#${HOW_ANCHOR}`;
 }
-
-export const HIRE_ANCHOR = {
-  monthly: 7_700,
-  source: "us bureau of labor statistics, median web developer pay, may 2025",
-} as const;
 
 export const OG_IMAGE_PATH = "/og.png";
 export const OG_IMAGE_SOURCE = "assets/og.png";
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const OG_IMAGE_ALT = "Ryan DiMascio. Website help for small businesses.";
+export const OG_IMAGE_ALT = "Ryan DiMascio. Run your own website with AI.";
 
 export interface OgImage {
   readonly path: string;
