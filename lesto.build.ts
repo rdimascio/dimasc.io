@@ -7,11 +7,11 @@ import { defineStaticSite } from "@lesto/sites";
 import { SITE_URL } from "./src/app";
 import { HEADERS_FILE, OG_IMAGES } from "./src/site";
 import { outputPathFor, PERSONAL_PAGES, personalPageHtml } from "./src/personal";
-import { loadAllCaseStudies, loadArticles } from "./src/content";
+import { loadArticles } from "./src/content";
 import { articlesFeed, FEED_ROUTE } from "./src/feed";
 import { SIGNATURE_INITIAL } from "./src/signature";
 import { sitemapRoutes } from "./src/sitemap";
-import { STATIC_ASSET_DIRS } from "./src/work";
+import { STATIC_ASSET_DIRS } from "./src/media";
 import { inlineStylesheetInSite } from "./src/inline-css";
 
 const FAVICON_SIZE = 64;
@@ -62,8 +62,8 @@ const onBuilt: BuildHook = async ({ outDir, sites }) => {
   const site = sites.find((candidate) => candidate.name === "www");
   if (site === undefined) return;
 
-  const [studies, publishedArticles] = await Promise.all([loadAllCaseStudies(), loadArticles(false)]);
-  const indexable = new Set(sitemapRoutes(studies, publishedArticles));
+  const publishedArticles = await loadArticles(false);
+  const indexable = new Set(sitemapRoutes(publishedArticles));
 
   await defineStaticSite({
     siteUrl: SITE_URL,

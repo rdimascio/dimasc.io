@@ -86,18 +86,7 @@ export const STUDIO_OG_IMAGE: OgImage = {
   alt: OG_IMAGE_ALT,
 };
 
-export const AGENTS_OG_IMAGE_SCALE = 2;
-export const AGENTS_OG_IMAGE_MAX_BYTES = 1024 * 1024;
-
-export const AGENTS_OG_IMAGE: OgImage = {
-  path: "/og-agents.png",
-  source: "assets/og-agents.png",
-  width: 1200 * AGENTS_OG_IMAGE_SCALE,
-  height: 627 * AGENTS_OG_IMAGE_SCALE,
-  alt: "Your senior engineer. For apps with paying users, by subscription.",
-};
-
-export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE, AGENTS_OG_IMAGE];
+export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE];
 
 export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2", "/fonts/InstrumentSerif-Italic.woff2"] as const;
 export const GRID_FONTS = ["/fonts/HankenGrotesk-Variable.woff2", "/fonts/DMMono-Regular.woff2"] as const;

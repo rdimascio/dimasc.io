@@ -3,10 +3,9 @@ import { openSqlite } from "@lesto/runtime";
 import type { PageMetadata } from "@lesto/web";
 import { lesto } from "@lesto/web";
 
-import { ARTICLES_ROUTE, loadAllCaseStudies, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess } from "./content";
+import { ARTICLES_ROUTE, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess } from "./content";
 import { FEED_ROUTE } from "./feed";
 import {
-  AGENTS_OG_IMAGE,
   CALL_MINUTES,
   canonicalUrl,
   type OgImage,
@@ -18,9 +17,7 @@ import {
   STUDIO_OG_IMAGE,
   WORKSHOP_ROUTE,
 } from "./site";
-import { AGENTS_ROUTE, AGENTS_SENT_ROUTE } from "./agents";
 import { makeAbout } from "./ui/about";
-import { AGENTS_DESCRIPTION, AGENTS_SENT_HEADLINE, AGENTS_TITLE, makeAgents, makeAgentsSent } from "./ui/agents";
 import { ARTICLES_LEDE, makeArticle, makeArticlesIndex } from "./ui/articles";
 import { makeHome } from "./ui/home";
 import { ABOUT_ROUTE, makeSiteLayout } from "./ui/layout";
@@ -29,9 +26,7 @@ import { makeWorkshop, WORKSHOP_DESCRIPTION, WORKSHOP_TITLE } from "./ui/worksho
 import { LIST_SENT_HEADLINE, LIST_SENT_TITLE, makeCheckSent } from "./ui/check";
 import { makePrivacy, PRIVACY_DESCRIPTION, PRIVACY_TITLE } from "./ui/privacy";
 import { CHECK_SENT_ROUTE } from "./check";
-import { makeCaseStudy, makeWorkIndex, makeWorkRequest } from "./ui/work";
 import { previewDraftsFromEnv } from "./preview";
-import { WORK_REQUEST_ROUTE, WORK_ROUTE } from "./work";
 import { loadShopAudits, shopOgImage, shopRoute } from "./shops";
 import { makeShopPage, shopDescription, shopTitle } from "./ui/shop";
 
@@ -109,8 +104,7 @@ export async function buildAppConfig(
   options: BuildOptions = { previewDrafts: previewDraftsFromEnv() },
 ): Promise<LestoAppConfig> {
   const { db } = await openSqlite(":memory:");
-  const [studies, steps, plans, faq, experience, articles, shops] = await Promise.all([
-    loadAllCaseStudies(),
+  const [steps, plans, faq, experience, articles, shops] = await Promise.all([
     loadProcess(),
     loadPlans(),
     loadFaq(),
@@ -119,19 +113,7 @@ export async function buildAppConfig(
     loadShopAudits(),
   ]);
 
-  let app = lesto()
-    .styles("/styles.css")
-    .page(AGENTS_ROUTE, {
-      static: true,
-      component: makeAgents(),
-      metadata: () =>
-        seoMetadata({ title: AGENTS_TITLE, description: AGENTS_DESCRIPTION, route: AGENTS_ROUTE, type: "website", image: AGENTS_OG_IMAGE }),
-    })
-    .page(AGENTS_SENT_ROUTE, {
-      static: true,
-      component: makeAgentsSent(),
-      metadata: () => routeMetadata({ title: `got it · ${SITE_NAME}`, description: AGENTS_SENT_HEADLINE, route: AGENTS_SENT_ROUTE, type: "website" }),
-    });
+  let app = lesto().styles("/styles.css");
 
   for (const shop of shops) {
     const route = shopRoute(shop.slug);
@@ -175,7 +157,7 @@ export async function buildAppConfig(
           type: "website",
         }),
     })
-    .layout(makeSiteLayout({ work: studies.length > 0, articles: articles.length > 0 }))
+    .layout(makeSiteLayout({ articles: articles.length > 0 }))
     .page(ABOUT_ROUTE, {
       static: true,
       component: makeAbout(experience),
@@ -193,32 +175,6 @@ export async function buildAppConfig(
     component: makePrivacy(),
     metadata: () => seoMetadata({ title: `${PRIVACY_TITLE} · ${SITE_NAME}`, description: PRIVACY_DESCRIPTION, route: PRIVACY_ROUTE, type: "website" }),
   });
-
-  if (studies.length > 0) {
-    app = app
-      .page(WORK_ROUTE, {
-        static: true,
-        component: makeWorkIndex(studies),
-        metadata: () =>
-          seoMetadata({
-            title: `past work · ${SITE_NAME}`,
-            description: "websites i've worked on, for stanford, blackstone and holt international.",
-            route: WORK_ROUTE,
-            type: "website",
-          }),
-      })
-      .page(WORK_REQUEST_ROUTE, {
-        static: true,
-        component: makeWorkRequest(studies),
-        metadata: () =>
-          routeMetadata({
-            title: `ask about a project · ${SITE_NAME}`,
-            description: "want to hear more about one of these? email me and i'll walk you through it.",
-            route: WORK_REQUEST_ROUTE,
-            type: "website",
-          }),
-      });
-  }
 
   if (articles.length > 0) {
     const allDrafts = articles.every((article) => article.draft);
@@ -250,23 +206,6 @@ export async function buildAppConfig(
         );
         const published = { property: "article:published_time", content: article.published };
         return withMeta(base, [published, ...(article.draft ? [NOINDEX] : [])]);
-      },
-    });
-  }
-
-  const fullStudies = options.previewDrafts ? studies : [];
-  for (const study of fullStudies) {
-    app = app.page(study.route, {
-      static: true,
-      component: makeCaseStudy(study),
-      metadata: () => {
-        const base = seoMetadata({
-          title: `${study.title} · ${SITE_NAME}`,
-          description: study.summary,
-          route: study.route,
-          type: "article",
-        });
-        return withMeta(base, [NOINDEX]);
       },
     });
   }
