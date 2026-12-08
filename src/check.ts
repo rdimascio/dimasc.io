@@ -1,12 +1,15 @@
 import { AGENTS_ROUTE, AGENTS_SENT_ROUTE } from "./agents-routes";
 import { type EventEnv, formContext, recordEvent, SITE_EVENT, type SiteEvent } from "./measure";
-import { CONTACT_EMAIL, PRIVACY_ROUTE, SITE_CHECK_NAME, SITE_CHECK_PAGE, SITE_HOST, SITE_NAME, SITE_URL, siteCheckHref } from "./site";
+import { CONTACT_EMAIL, listHref, PRIVACY_ROUTE, SITE_HOST, SITE_NAME, SITE_URL, WORKSHOP_ROUTE } from "./site";
 
 export const CHECK_ROUTE = "/check";
 export const CHECK_SENT_ROUTE = "/check/sent";
 export const CHECK_PRIVACY_LINE = "what i do w/ what you send:";
 export const CHECK_PRIVACY_LINK = "privacy";
 export const REPO_CHECK_NAME = "repo check";
+export const WORKSHOP_LIST_NAME = "workshop list";
+export const RETRY_WEBSITE_LABEL = "your website (optional)";
+export const RETRY_NOTE_LABEL = "your note (optional)";
 
 export const CHECK_FIELD = {
   name: "name",
@@ -119,7 +122,7 @@ type Problem = { status: number; title: string; detail: string };
 const PROBLEMS = {
   tooLarge: { status: 413, title: "that's too long", detail: `keep the note under ${CHECK_LIMIT.message} characters.` },
   badType: { status: 415, title: "that didn't send", detail: "the form came through in a shape i can't read." },
-  missing: { status: 400, title: "a few things are missing", detail: "i need your name, your email + what's broken." },
+  missing: { status: 400, title: "a few things are missing", detail: "i need your name + your email." },
   badEmail: { status: 400, title: "check your email address", detail: "i need a real email address to reply to." },
   tooMany: { status: 429, title: "slow down a sec", detail: "a lot of requests came from your connection. wait a minute + try again." },
   notHuman: { status: 403, title: "couldn't confirm you're human", detail: "i couldn't confirm you're human." },
@@ -231,7 +234,7 @@ export function parseCheck(params: URLSearchParams, request: Request): CheckRequ
   const message = field(CHECK_FIELD.message);
   const postedSource = cleanSource(field(CHECK_FIELD.source));
 
-  if (name === "" || email === "" || message === "") return PROBLEMS.missing;
+  if (name === "" || email === "") return PROBLEMS.missing;
   const oversize =
     isOversize(name, CHECK_LIMIT.name) ||
     isOversize(email, CHECK_LIMIT.email) ||
@@ -276,14 +279,14 @@ export function checkEmail(record: CheckRequest): CheckEmail {
     `received: ${record.receivedAt}`,
     `id: ${record.id}`,
     "",
-    "what's broken or bugging them:",
-    record.message,
+    "their note:",
+    record.message === "" ? "(none)" : record.message,
   ];
   return {
     to: CONTACT_EMAIL,
     from: { email: CHECK_SENDER, name: SITE_NAME },
     replyTo: record.email,
-    subject: `${record.page === AGENTS_ROUTE ? REPO_CHECK_NAME : SITE_CHECK_NAME}: ${record.name}`,
+    subject: `${record.page === AGENTS_ROUTE ? REPO_CHECK_NAME : WORKSHOP_LIST_NAME}: ${record.name}`,
     text: lines.join("\n"),
   };
 }
@@ -306,7 +309,7 @@ export function renderCheckProblem(problem: Pick<Problem, "title" | "detail">): 
     <main class="max-w-[36rem] mx-auto py-28 px-6">
       <h1 class="text-4xl mb-4 tracking-[-0.04em] font-semibold">${problem.title}</h1>
       <p class="text-muted">${problem.detail}</p>
-      <p class="text-muted">go <a class="underline underline-offset-4" href="${siteCheckHref()}">back to the form</a>, or email me at <a class="underline underline-offset-4" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
+      <p class="text-muted">go <a class="underline underline-offset-4" href="${listHref()}">back to the form</a>, or email me at <a class="underline underline-offset-4" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
     </main>
   </body>
 </html>`;
@@ -343,11 +346,11 @@ export function renderCheckRetry(problem: Pick<Problem, "title" | "detail">, dra
         <label class="${CHECK_LABEL_CLASS}">your email
           <input class="${CHECK_INPUT_CLASS}" autocomplete="email" maxlength="${CHECK_LIMIT.email}" name="${CHECK_FIELD.email}" required type="email" ${value(draft.email)} />
         </label>
-        <label class="${CHECK_LABEL_CLASS}">your website (optional)
+        <label class="${CHECK_LABEL_CLASS}">${RETRY_WEBSITE_LABEL}
           <input class="${CHECK_INPUT_CLASS}" autocomplete="url" inputmode="url" maxlength="${CHECK_LIMIT.website}" name="${CHECK_FIELD.website}" type="text" ${value(draft.website)} />
         </label>
-        <label class="${CHECK_LABEL_CLASS}">what's broken or bugging you
-          <textarea class="${CHECK_INPUT_CLASS} min-h-[9rem]" maxlength="${CHECK_LIMIT.message}" name="${CHECK_FIELD.message}" required rows="5">${escapeHtml(draft.message)}</textarea>
+        <label class="${CHECK_LABEL_CLASS}">${RETRY_NOTE_LABEL}
+          <textarea class="${CHECK_INPUT_CLASS} min-h-[9rem]" maxlength="${CHECK_LIMIT.message}" name="${CHECK_FIELD.message}" rows="5">${escapeHtml(draft.message)}</textarea>
         </label>
         <input name="${CHECK_FIELD.source}" type="hidden" ${value(draft.source)} />
         ${CLICK_ID_PARAMS.map((name) => `<input name="${CHECK_FIELD[name]}" type="hidden" ${value(draft[name])} />`).join("\n        ")}
@@ -427,7 +430,7 @@ async function deliver(mailer: CheckMailer, record: CheckRequest, onDelivered: (
 }
 
 export async function handleCheck(request: Request, env: CheckEnv, ctx?: CheckContext): Promise<Response> {
-  if (request.method === "GET" || request.method === "HEAD") return seeOther(siteCheckHref());
+  if (request.method === "GET" || request.method === "HEAD") return seeOther(listHref());
   if (request.method !== "POST") return methodNotAllowed();
 
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
@@ -479,7 +482,7 @@ export function isCheckRoute(pathname: string): boolean {
   return pathname === CHECK_ROUTE;
 }
 
-export const CHECK_FORM_PAGES: readonly string[] = [SITE_CHECK_PAGE, AGENTS_ROUTE];
+export const CHECK_FORM_PAGES: readonly string[] = [WORKSHOP_ROUTE, AGENTS_ROUTE];
 
 export function isCheckFormPage(pathname: string): boolean {
   return CHECK_FORM_PAGES.includes(pathname);
@@ -514,7 +517,7 @@ export function carriedQuery(url: URL, now: Date = new Date()): string {
 
 export function formHrefWithQuery(href: string, query: string): string {
   const target = new URL(href, SITE_URL);
-  if (target.origin !== SITE_URL || target.pathname !== SITE_CHECK_PAGE) return href;
+  if (target.origin !== SITE_URL || target.pathname !== WORKSHOP_ROUTE) return href;
   for (const [name, value] of new URLSearchParams(query)) target.searchParams.set(name, value);
   return `${target.pathname}${target.search}${target.hash}`;
 }
@@ -533,7 +536,7 @@ function privateCopy(response: Response): Response {
 export function withParamsCarried(response: Response, url: URL, now: Date = new Date()): Response {
   const query = carriedQuery(url, now);
   if (query === "" || !isHtmlResponse(response)) return response;
-  const rewriter = new HTMLRewriter().on(`a[href^="${SITE_CHECK_PAGE}"]`, {
+  const rewriter = new HTMLRewriter().on(`a[href^="${WORKSHOP_ROUTE}"]`, {
     element(element) {
       const href = element.getAttribute("href");
       if (href !== null) element.setAttribute("href", formHrefWithQuery(href, query));

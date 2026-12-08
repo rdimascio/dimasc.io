@@ -19,7 +19,7 @@ import {
   isCheckFormPage,
 } from "../src/check";
 import { EVENT_BLOBS, type EventPoint, type EventSink, SITE_EVENT } from "../src/measure";
-import { PRIVACY_ROUTE, SITE_CHECK_PAGE, SITE_URL, siteCheckHref } from "../src/site";
+import { LIST_ANCHOR, listHref, PRIVACY_ROUTE, SITE_URL, WORKSHOP_ROUTE } from "../src/site";
 import { NO_SCRIPTS_LINE, SERVER_COUNTING_LINE } from "../src/ui/privacy";
 import { formatReport, readConfig, sourcesSql, summarize, TOKEN_ENV } from "../scripts/weekly-report.mjs";
 
@@ -27,7 +27,7 @@ const CLIENT_IP = "203.0.113.7";
 const GCLID = "Cj0KCQ_abc-123";
 const FULL_REFERER = "https://www.google.com/search?q=fix+my+gym+site&client=pat";
 const PERSON = { name: "Pat Owner", email: "pat@example.com", website: "patsgym.com", message: "the booking button does nothing on my phone" };
-const HOME_ROUTES = ["/", "/about", PRIVACY_ROUTE, SITE_CHECK_PAGE] as const;
+const HOME_ROUTES = ["/", "/about", PRIVACY_ROUTE, WORKSHOP_ROUTE] as const;
 
 let app: App;
 
@@ -86,7 +86,7 @@ function visit(path: string, events?: EventSink, headers: Record<string, string>
 }
 
 function formHrefs(html: string): string[] {
-  return [...html.matchAll(/href="(\/services\/fix-my-website[^"]*)"/g)].map((match) => (match[1] ?? "").replaceAll("&amp;", "&"));
+  return [...html.matchAll(/href="(\/workshop[^"]*)"/g)].map((match) => (match[1] ?? "").replaceAll("&amp;", "&"));
 }
 
 function checkEnv(events: EventSink | undefined, sent: CheckEmail[] = [], stored = new Map<string, string>()): CheckEnv {
@@ -98,7 +98,7 @@ function checkEnv(events: EventSink | undefined, sent: CheckEmail[] = [], stored
   };
 }
 
-function checkPost(fields: Record<string, string>, referer = `${SITE_URL}${SITE_CHECK_PAGE}?utm_source=gbp&utm_medium=organic&gclid=${GCLID}`): Request {
+function checkPost(fields: Record<string, string>, referer = `${SITE_URL}${WORKSHOP_ROUTE}?utm_source=gbp&utm_medium=organic&gclid=${GCLID}`): Request {
   return new Request(`${SITE_URL}${CHECK_ROUTE}`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": CLIENT_IP, referer },
@@ -123,7 +123,7 @@ describe("attribution carry-through", () => {
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) {
       const url = new URL(href, SITE_URL);
-      expect(url.pathname).toBe(SITE_CHECK_PAGE);
+      expect(url.pathname).toBe(WORKSHOP_ROUTE);
       expect(url.searchParams.get("gclid")).toBe(GCLID);
       expect(url.searchParams.get("utm_source")).toBe("gbp");
       expect(url.searchParams.get("utm_campaign")).toBe("oc");
@@ -131,7 +131,7 @@ describe("attribution carry-through", () => {
       expect(url.searchParams.get("other")).toBeNull();
       expect(Date.parse(url.searchParams.get(CHECK_FIELD.clickedAt) ?? "")).not.toBeNaN();
     }
-    expect(hrefs.some((href) => href.endsWith("#check"))).toBe(true);
+    expect(hrefs.some((href) => href.endsWith(`#${LIST_ANCHOR}`))).toBe(true);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("etag")).toBeNull();
   });
@@ -150,17 +150,17 @@ describe("attribution carry-through", () => {
 
     const plain = await visit("/");
     expect(plain.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
-    expect(formHrefs(await plain.text())).toContain(siteCheckHref());
+    expect(formHrefs(await plain.text())).toContain(listHref());
     expect(carriedQuery(new URL(`${SITE_URL}/?gclid=a%20b&x=1`))).toBe("");
   });
 
   it("keeps the landing click time on the form page, and replaces a forged or future one", () => {
     const now = new Date("2026-11-14T18:00:00.000Z");
     const landed = "2026-11-14T17:55:00.000Z";
-    const fills = formFills(new URL(`${SITE_URL}${SITE_CHECK_PAGE}?gclid=${GCLID}&clicked_at=${landed}`), now);
+    const fills = formFills(new URL(`${SITE_URL}${WORKSHOP_ROUTE}?gclid=${GCLID}&clicked_at=${landed}`), now);
     expect(fills[CHECK_FIELD.clickedAt]).toBe(landed);
     for (const bad of ["2026-11-15T00:00:00.000Z", "yesterday"]) {
-      const forged = formFills(new URL(`${SITE_URL}${SITE_CHECK_PAGE}?gclid=${GCLID}&clicked_at=${bad}`), now);
+      const forged = formFills(new URL(`${SITE_URL}${WORKSHOP_ROUTE}?gclid=${GCLID}&clicked_at=${bad}`), now);
       expect(forged[CHECK_FIELD.clickedAt]).toBe(now.toISOString());
     }
   });
@@ -169,9 +169,9 @@ describe("attribution carry-through", () => {
 describe("server-side events", () => {
   it("writes one page_view per html page, plus form_view on the form page, w/ only the allowed blobs", async () => {
     const sink = recordingSink();
-    await visit(`${SITE_CHECK_PAGE}?gclid=${GCLID}&utm_source=gbp&utm_medium=organic&utm_campaign=oc`, sink, { referer: FULL_REFERER });
+    await visit(`${WORKSHOP_ROUTE}?gclid=${GCLID}&utm_source=gbp&utm_medium=organic&utm_campaign=oc`, sink, { referer: FULL_REFERER });
     expect(sink.points.map((point) => point.indexes[0])).toEqual([SITE_EVENT.pageView, SITE_EVENT.formView]);
-    expect(sink.points[0]?.blobs).toEqual([SITE_EVENT.pageView, SITE_CHECK_PAGE, "www.google.com", "gbp", "organic", "oc", "1"]);
+    expect(sink.points[0]?.blobs).toEqual([SITE_EVENT.pageView, WORKSHOP_ROUTE, "www.google.com", "gbp", "organic", "oc", "1"]);
     expect(sink.points[0]?.blobs).toHaveLength(EVENT_BLOBS.length);
 
     const internal = recordingSink();

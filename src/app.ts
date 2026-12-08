@@ -3,30 +3,28 @@ import { openSqlite } from "@lesto/runtime";
 import type { PageMetadata } from "@lesto/web";
 import { lesto } from "@lesto/web";
 
-import { ARTICLES_ROUTE, loadAllCaseStudies, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess, type Plan } from "./content";
+import { ARTICLES_ROUTE, loadAllCaseStudies, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess } from "./content";
 import { FEED_ROUTE } from "./feed";
 import {
   AGENTS_OG_IMAGE,
   canonicalUrl,
   type OgImage,
   PRIVACY_ROUTE,
-  SERVICE_AREA_COPY,
   SERVICE_AREA_SHORT,
   SITE_NAME,
   SITE_URL,
   STUDIO_OG_IMAGE,
+  WORKSHOP_ROUTE,
 } from "./site";
 import { AGENTS_ROUTE, AGENTS_SENT_ROUTE } from "./agents";
 import { makeAbout } from "./ui/about";
 import { AGENTS_DESCRIPTION, AGENTS_SENT_HEADLINE, AGENTS_TITLE, makeAgents, makeAgentsSent } from "./ui/agents";
 import { ARTICLES_LEDE, makeArticle, makeArticlesIndex } from "./ui/articles";
-import { makeHome, startingPricesLine } from "./ui/home";
+import { makeHome } from "./ui/home";
 import { ABOUT_ROUTE, makeSiteLayout } from "./ui/layout";
-import { NOINDEX_ROUTES, PROCESS_ROUTE } from "./sitemap";
-import { makeProcess } from "./ui/process";
-import { makeOrangeCounty, makeServicePage, makeServicesIndex, SERVICES_LEDE } from "./ui/service";
-import { ORANGE_COUNTY_ROUTE, serviceRoute, SERVICES, SERVICES_ROUTE } from "./services";
-import { makeCheckSent } from "./ui/check";
+import { NOINDEX_ROUTES } from "./sitemap";
+import { makeWorkshop, WORKSHOP_DESCRIPTION, WORKSHOP_TITLE } from "./ui/workshop";
+import { LIST_SENT_HEADLINE, makeCheckSent } from "./ui/check";
 import { makePrivacy, PRIVACY_DESCRIPTION, PRIVACY_TITLE } from "./ui/privacy";
 import { CHECK_SENT_ROUTE } from "./check";
 import { makeCaseStudy, makeWorkIndex, makeWorkRequest } from "./ui/work";
@@ -93,15 +91,9 @@ const NOINDEX = { name: "robots", content: "noindex" } as const;
 const NOINDEX_FOLLOW = { name: "robots", content: "noindex, follow" } as const;
 const NOINDEX_NOFOLLOW = { name: "robots", content: "noindex, nofollow" } as const;
 
-export const SERVICES_TITLE = `website services for small businesses · ${SITE_NAME}`;
-export const ORANGE_COUNTY_TITLE = `small business website help, ${SERVICE_AREA_SHORT} ca · ${SITE_NAME}`;
-export const ORANGE_COUNTY_DESCRIPTION = `senior software engineer based in ${SERVICE_AREA_COPY}. i fix, build + look after websites for small businesses here, and meet in person around oc.`;
-
-export function serviceTitle(title: string): string {
-  return `${title} · ${SITE_NAME}`;
-}
-
-export const HOME_TITLE = `small business website help in ${SERVICE_AREA_SHORT} · ${SITE_NAME}`;
+export const HOME_TITLE = `run your own website w/ ai, ${SERVICE_AREA_SHORT} · ${SITE_NAME}`;
+export const HOME_DESCRIPTION =
+  "a live workshop for small business owners: build your own website, put it live + update it by asking chatgpt, claude or gemini. no retainer.";
 
 function withMeta(metadata: PageMetadata, extra: PageMetadata["meta"]): PageMetadata {
   return { ...metadata, meta: [...(metadata.meta ?? []), ...(extra ?? [])] };
@@ -110,11 +102,6 @@ function withMeta(metadata: PageMetadata, extra: PageMetadata["meta"]): PageMeta
 function routeMetadata(input: Parameters<typeof seoMetadata>[0]): PageMetadata {
   const base = seoMetadata(input);
   return NOINDEX_ROUTES.includes(input.route) ? withMeta(base, [NOINDEX_FOLLOW]) : base;
-}
-
-export function homeDescription(plans: readonly Plan[]): string {
-  const prices = startingPricesLine(plans);
-  return `senior engineer in ${SERVICE_AREA_COPY}. i fix + look after small-business sites myself. ${prices}`;
 }
 
 export async function buildAppConfig(
@@ -162,51 +149,31 @@ export async function buildAppConfig(
     .layout(makeSiteLayout({ work: studies.length > 0, articles: articles.length > 0 }))
     .page("/", {
       static: true,
-      component: makeHome(studies, plans, faq, articles),
+      component: makeHome({ studies, plans, steps, faq, articles }),
       metadata: () =>
         seoMetadata({
           title: HOME_TITLE,
-          description: homeDescription(plans),
+          description: HOME_DESCRIPTION,
           route: "/",
           type: "website",
         }),
+    })
+    .page(WORKSHOP_ROUTE, {
+      static: true,
+      component: makeWorkshop(steps),
+      metadata: () =>
+        seoMetadata({ title: `${WORKSHOP_TITLE} · ${SITE_NAME}`, description: WORKSHOP_DESCRIPTION, route: WORKSHOP_ROUTE, type: "website" }),
     })
     .page(ABOUT_ROUTE, {
       static: true,
       component: makeAbout(experience),
       metadata: () =>
         seoMetadata({
-          title: `about · web developer in ${SERVICE_AREA_SHORT} · ${SITE_NAME}`,
-          description:
-            "senior software engineer since 2017. now i help small businesses.",
+          title: `about · ${SITE_NAME}`,
+          description: "senior software engineer since 2017. now i teach small business owners to run their own websites w/ ai.",
           route: ABOUT_ROUTE,
           type: "website",
         }),
-    })
-    .page(PROCESS_ROUTE, {
-      static: true,
-      component: makeProcess(steps),
-      metadata: () =>
-        seoMetadata({
-          title: `how a one-project job works · ${SITE_NAME}`,
-          description: "for one bigger job: we talk, i look around, you get one plan + one price per step, then i build it in small steps.",
-          route: PROCESS_ROUTE,
-          type: "website",
-        }),
-    });
-
-  app = app
-    .page(SERVICES_ROUTE, {
-      static: true,
-      component: makeServicesIndex(plans),
-      metadata: () =>
-        seoMetadata({ title: SERVICES_TITLE, description: SERVICES_LEDE, route: SERVICES_ROUTE, type: "website" }),
-    })
-    .page(ORANGE_COUNTY_ROUTE, {
-      static: true,
-      component: makeOrangeCounty(plans),
-      metadata: () =>
-        seoMetadata({ title: ORANGE_COUNTY_TITLE, description: ORANGE_COUNTY_DESCRIPTION, route: ORANGE_COUNTY_ROUTE, type: "website" }),
     });
 
   app = app.page(PRIVACY_ROUTE, {
@@ -220,21 +187,12 @@ export async function buildAppConfig(
     component: makeCheckSent(),
     metadata: () =>
       routeMetadata({
-        title: `got it · ${SITE_NAME}`,
-        description: "your site check request is in. i reply within 1 business day, monday to friday.",
+        title: `you're on the list · ${SITE_NAME}`,
+        description: LIST_SENT_HEADLINE,
         route: CHECK_SENT_ROUTE,
         type: "website",
       }),
   });
-
-  for (const service of SERVICES) {
-    const route = serviceRoute(service.slug);
-    app = app.page(route, {
-      static: true,
-      component: makeServicePage(service, plans),
-      metadata: () => seoMetadata({ title: serviceTitle(service.title), description: service.description, route, type: "website" }),
-    });
-  }
 
   if (studies.length > 0) {
     app = app

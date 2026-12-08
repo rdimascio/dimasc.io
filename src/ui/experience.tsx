@@ -38,7 +38,7 @@ function DemoTile({ demo }: { demo: Demo }): ReactElement {
             {demo.points.map((point) => (
               <li className="flex gap-3" key={point}>
                 <span className="text-accent" aria-hidden="true">
-                  —
+                  –
                 </span>
                 <span>{point}</span>
               </li>
@@ -64,7 +64,7 @@ function RoleBlock({ role, showTitle }: { role: Role; showTitle: boolean }): Rea
           {role.points.map((point) => (
             <li className="flex gap-3" key={point}>
               <span className="text-accent shrink-0" aria-hidden="true">
-                —
+                –
               </span>
               <span>{point}</span>
             </li>

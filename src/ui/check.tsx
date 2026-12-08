@@ -14,18 +14,20 @@ import {
   TURNSTILE_SCRIPT_SRC,
   TURNSTILE_SITEKEY,
 } from "../check";
-import { CONTACT_EMAIL, PRIVACY_ROUTE, QUICK_FIX_MINUTES, SITE_CHECK_ANCHOR, SITE_CHECK_CTA } from "../site";
-import { WORK_ROUTE } from "../work";
+import { CONTACT_EMAIL, DATE_NOT_SET_LINE, LIST_ANCHOR, LIST_CTA, PRIVACY_ROUTE, WORKSHOP_PRICE_LINE } from "../site";
 import { ArrowLink, Eyebrow, HEADING, LEDE, PAGE } from "./layout";
 
-export const CHECK_FORM_TITLE = "send me your site";
-export const CHECK_SUBMIT_LABEL = "send it";
-export const CHECK_SENT_HEADLINE = "got it. i'll look at your site + reply within 1 business day, monday to friday.";
-export const CHECK_NEXT_STEPS = [
-  "i read your note + look through your site myself",
-  "i reply within 1 business day, monday to friday, w/ a plain list of what's broken",
-  `fixes under ${QUICK_FIX_MINUTES} min: i just do them, free`,
-  "bigger fixes: you see the price before i start. no hourly bills",
+export const LIST_FORM_TITLE = "get on the list";
+export const LIST_FORM_LEDE = `the workshop is ${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} being on the list costs nothing, and you can still say no.`;
+export const LIST_SUBMIT_LABEL = "put me on the list";
+export const LIST_WEBSITE_LABEL = "your website now, if you have one";
+export const LIST_NOTE_LABEL = "your trade + what you want your site to do";
+export const LIST_SENT_HEADLINE = "you're on the list. i'll email you when the first workshop has a date.";
+export const LIST_NEXT_STEPS = [
+  "you're on the list for the first workshop",
+  "i email you the date before i post it anywhere",
+  `you decide then: ${WORKSHOP_PRICE_LINE}. being on the list costs nothing`,
+  "want off the list? reply to any email + say so",
 ] as const;
 export const CHECK_EMAIL_FALLBACK = "rather email? write me at";
 
@@ -42,13 +44,14 @@ function EmailFallback(): ReactElement {
   );
 }
 
-export function CheckForm(): ReactElement {
+export function ListForm(): ReactElement {
   return (
-    <section className="mt-16 sm:mt-20 max-w-[40rem] scroll-mt-24" id={SITE_CHECK_ANCHOR} aria-labelledby="check-title">
-      <Eyebrow>{SITE_CHECK_CTA}</Eyebrow>
-      <h2 className="mt-6 mb-0 text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.035em] font-medium" id="check-title">
-        {CHECK_FORM_TITLE}
+    <section className="mt-16 sm:mt-20 max-w-[40rem] scroll-mt-24" id={LIST_ANCHOR} aria-labelledby="list-title">
+      <Eyebrow>{LIST_CTA}</Eyebrow>
+      <h2 className="mt-6 mb-0 text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.035em] font-medium" id="list-title">
+        {LIST_FORM_TITLE}
       </h2>
+      <p className="mt-4 mb-0 text-muted text-[1.05rem]">{LIST_FORM_LEDE}</p>
       <form className="mt-8 grid gap-5" action={CHECK_ROUTE} method="post">
         <label className={CHECK_LABEL_CLASS}>
           your name
@@ -60,7 +63,7 @@ export function CheckForm(): ReactElement {
         </label>
         <label className={CHECK_LABEL_CLASS}>
           <span>
-            your website <span className={HINT}>(optional)</span>
+            {LIST_WEBSITE_LABEL} <span className={HINT}>(optional)</span>
           </span>
           <input
             className={CHECK_INPUT_CLASS}
@@ -73,8 +76,16 @@ export function CheckForm(): ReactElement {
           />
         </label>
         <label className={CHECK_LABEL_CLASS}>
-          what's broken or bugging you
-          <textarea className={`${CHECK_INPUT_CLASS} min-h-[9rem]`} maxLength={CHECK_LIMIT.message} name={CHECK_FIELD.message} required rows={5} />
+          <span>
+            {LIST_NOTE_LABEL} <span className={HINT}>(optional)</span>
+          </span>
+          <textarea
+            className={`${CHECK_INPUT_CLASS} min-h-[7rem]`}
+            maxLength={CHECK_LIMIT.message}
+            name={CHECK_FIELD.message}
+            placeholder="hvac in tustin. i want to change my hours + photos myself."
+            rows={4}
+          />
         </label>
         <input defaultValue="" name={CHECK_FIELD.source} type="hidden" />
         {CLICK_ID_PARAMS.map((name) => (
@@ -91,7 +102,7 @@ export function CheckForm(): ReactElement {
         <div className="cf-turnstile" data-action={TURNSTILE_ACTION} data-appearance={TURNSTILE_APPEARANCE} data-sitekey={TURNSTILE_SITEKEY} />
         <div className="flex flex-wrap items-center gap-4">
           <button className="rounded-full bg-accent px-7 py-3 font-medium text-on-accent hover:opacity-90" type="submit">
-            {CHECK_SUBMIT_LABEL}
+            {LIST_SUBMIT_LABEL}
           </button>
         </div>
         <EmailFallback />
@@ -109,15 +120,15 @@ export function CheckForm(): ReactElement {
 function CheckSent(): ReactElement {
   return (
     <main className={`${PAGE} pb-28`}>
-      <Eyebrow>{SITE_CHECK_CTA}</Eyebrow>
-      <h1 className={`${HEADING} mt-8`}>got it.</h1>
-      <p className={`${LEDE} mt-8`}>{CHECK_SENT_HEADLINE}</p>
+      <Eyebrow>{LIST_CTA}</Eyebrow>
+      <h1 className={`${HEADING} mt-8`}>you're on the list.</h1>
+      <p className={`${LEDE} mt-8`}>{LIST_SENT_HEADLINE}</p>
       <section className="mt-16 max-w-[44rem]" aria-labelledby="next-title">
         <h2 className="m-0 text-[1.3rem] font-medium" id="next-title">
           what happens next
         </h2>
         <ol className="mt-6 m-0 p-0 list-none border-b border-line">
-          {CHECK_NEXT_STEPS.map((step, index) => (
+          {LIST_NEXT_STEPS.map((step, index) => (
             <li className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-t border-line py-4 text-[1.1rem] leading-snug" key={step}>
               <span className="font-mono text-[0.85rem] text-accent pt-1">{String(index + 1).padStart(2, "0")}</span>
               <span>{step}</span>
@@ -127,14 +138,14 @@ function CheckSent(): ReactElement {
       </section>
       <div className="mt-10 grid gap-4">
         <p className="m-0 text-muted">
-          didn't hear back? email me at{" "}
+          questions before then? email me at{" "}
           <a className="link-underline text-ink" href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>
         </p>
         <div>
-          <ArrowLink href={WORK_ROUTE} tone="ghost">
-            see past work
+          <ArrowLink href="/" tone="ghost">
+            back to the home page
           </ArrowLink>
         </div>
       </div>
