@@ -31,8 +31,13 @@ export const WORKSHOP_PRICE_COPY = `$${WORKSHOP_PRICE_USD}`;
 export const WORKSHOP_PRICE_TERMS = "per seat, paid once";
 export const WORKSHOP_PRICE_LINE = `${WORKSHOP_PRICE_COPY} ${WORKSHOP_PRICE_TERMS}`;
 export const DATE_NOT_SET_LINE = "the first date is not set yet. the list hears it first.";
-export const AI_TOOLS = ["chatgpt", "claude", "gemini"] as const;
-export const AI_TOOLS_COPY = `${AI_TOOLS.slice(0, -1).join(", ")} or ${AI_TOOLS.at(-1)}`;
+function orList(items: readonly string[]): string {
+  return `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
+}
+
+export const AI_TOOL_NAMES = ["ChatGPT", "Claude", "Gemini"] as const;
+export const AI_TOOL_NAMES_COPY = orList(AI_TOOL_NAMES);
+export const AI_TOOLS_COPY = orList(AI_TOOL_NAMES.map((name) => name.toLowerCase()));
 export const FIRST_AUDIENCE = "hvac, electrical, plumbing + roofing shops";
 export const LIST_CTA = "get on the list for the first workshop";
 export const PRICED_LIST_CTA = `get on the list for the ${WORKSHOP_PRICE_COPY} workshop`;
@@ -83,15 +88,23 @@ export const AGENTS_OG_IMAGE: OgImage = {
 
 export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE, AGENTS_OG_IMAGE];
 
-const PRELOADED_FONTS = ["/fonts/Geist-Variable.woff2", "/fonts/InstrumentSerif-Italic.woff2"] as const;
+export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2", "/fonts/InstrumentSerif-Italic.woff2"] as const;
+export const HOME_FONTS = ["/fonts/EBGaramond-Regular.woff2", "/fonts/EBGaramond-Italic.woff2"] as const;
 const IMMUTABLE_PATHS = ["/fonts/*", "/media/*"] as const;
 const ONE_YEAR_SECONDS = 31_536_000;
+
+function fontPreload(font: string): string {
+  return `  Link: <${font}>; rel=preload; as=font; type="font/woff2"; crossorigin`;
+}
 
 export const HEADERS_FILE = [
   "/*",
   `  Strict-Transport-Security: max-age=${ONE_YEAR_SECONDS}; includeSubDomains`,
   "  X-Content-Type-Options: nosniff",
-  ...PRELOADED_FONTS.map((font) => `  Link: <${font}>; rel=preload; as=font; type="font/woff2"; crossorigin`),
+  ...STUDIO_FONTS.map(fontPreload),
+  "/",
+  "  ! Link",
+  ...HOME_FONTS.map(fontPreload),
   ...IMMUTABLE_PATHS.flatMap((path) => [path, `  Cache-Control: public, max-age=${ONE_YEAR_SECONDS}, immutable`]),
   ...[`${SHOP_ROUTE_PREFIX}/*`, `/${SHOP_ASSET_DIR}/*`].flatMap((path) => [path, `  ${SHOP_ROBOTS_HEADER}`]),
   "",

@@ -34,6 +34,38 @@
   font-style: italic;
   font-display: optional;
 }
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/fonts/EBGaramond-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/fonts/EBGaramond-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: optional;
+}
+@font-face {
+  font-family: "EB Garamond Fallback";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Times");
+  font-style: normal;
+  size-adjust: 94.27%;
+  ascent-override: 107.14%;
+  descent-override: 31.82%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "EB Garamond Fallback";
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Times-Italic");
+  font-style: italic;
+  size-adjust: 90.93%;
+  ascent-override: 111.07%;
+  descent-override: 32.99%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: light;
@@ -181,55 +213,123 @@
   background-size: 100% 1px;
 }
 
-.hero-line {
-  display: block;
-  overflow: hidden;
-  padding-block: 0.12em 0.28em;
-  margin-block: -0.12em -0.28em;
+:root:has(.octavo) {
+  color-scheme: light;
+  --bg: #e9e4da;
+  --ink: #24211d;
 }
-.hero-line > span {
-  display: block;
+.octavo {
+  --soft: #5c574f;
+  --lapis: #22408f;
+  --rule: rgb(36 33 29 / 0.22);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-left: max(5vw, 20px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 20px, env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.5 "EB Garamond", "EB Garamond Fallback", Garamond, "Times New Roman", serif;
+  font-feature-settings: normal;
+  font-variant-numeric: oldstyle-nums;
 }
-
-.marquee {
+.octavo ::selection {
+  background: var(--lapis);
+  color: #fff;
+}
+.octavo-head,
+.octavo-foot {
   display: flex;
-  width: max-content;
+  justify-content: space-between;
+  gap: 16px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--soft);
 }
-.marquee-track {
+.octavo-head {
+  padding-top: max(22px, env(safe-area-inset-top, 0px));
+}
+.octavo-foot {
+  padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+}
+.octavo-main {
+  display: grid;
+  place-items: center;
+  padding-block: 9vh;
+}
+.octavo-page {
+  width: min(100%, 26em);
+  font-size: clamp(20px, 1.05rem + 0.75vw, 25px);
+  line-height: 1.42;
+}
+.octavo-page h1,
+.octavo-page p {
+  margin: 0;
+  font: inherit;
+}
+.octavo-page h1 {
+  display: inline;
+}
+.octavo-page > * + p {
+  text-indent: 1.2em;
+}
+.octavo-lead {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+}
+.octavo a {
+  color: var(--lapis);
+  font-style: italic;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--lapis) 35%, transparent);
+  text-underline-offset: 0.17em;
+  transition: text-decoration-color 0.2s;
+}
+.octavo a:hover {
+  text-decoration-color: var(--lapis);
+}
+.octavo a:focus-visible {
+  outline-color: var(--lapis);
+  border-radius: 2px;
+}
+.octavo-nowrap {
+  white-space: nowrap;
+}
+.octavo-sign {
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 1.5em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.72em;
+  color: var(--soft);
 }
-
-.brand-logo {
-  --logo-h: 30px;
-  display: block;
-  height: calc(var(--logo-h) * var(--logo-scale, 1));
-  background-color: currentColor;
-  color: color-mix(in srgb, var(--ink) 82%, transparent);
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
+.octavo-caps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
 }
-@media (min-width: 640px) {
-  .brand-logo {
-    --logo-h: 44px;
-  }
+.octavo .octavo-sign a,
+.octavo .octavo-foot a {
+  color: var(--soft);
+  text-decoration-color: transparent;
 }
-
-.hero {
-  min-height: calc(100svh - 4rem - 1px);
+.octavo .octavo-foot a {
+  font-style: normal;
 }
-.logo-strip {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+.octavo .octavo-sign a:hover {
+  color: var(--lapis);
+  text-decoration-color: currentColor;
 }
-.logo-strip .brand-logo {
-  --logo-h: 20px;
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
+.octavo .octavo-foot a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
 }
-@media (min-width: 640px) {
-  .logo-strip .brand-logo {
-    --logo-h: 28px;
+@media (max-width: 520px) {
+  .octavo-wide {
+    display: none;
   }
 }
 
@@ -285,10 +385,6 @@
     animation: 420ms var(--ease-out) both rise-in;
   }
 
-  .hero-line > span {
-    animation: line-rise 1s var(--ease-out) both;
-  }
-
   .signature {
     -webkit-mask-image: linear-gradient(100deg, #000 48%, transparent 52%);
     mask-image: linear-gradient(100deg, #000 48%, transparent 52%);
@@ -297,13 +393,6 @@
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     animation: signature-write 1.6s cubic-bezier(0.4, 0.1, 0.6, 0.95) 0.2s both;
-  }
-  .hero-line:nth-child(2) > span {
-    animation-delay: 90ms;
-  }
-
-  .marquee {
-    animation: marquee 192s linear infinite;
   }
 
   .pixel-wordmark .pixel {
@@ -336,11 +425,6 @@
       animation-range: entry 60% entry 100%;
     }
   }
-  .marquee:hover,
-  .marquee:focus-within {
-    animation-play-state: paused;
-  }
-
   @supports (animation-timeline: view()) {
     .reveal {
       animation: reveal both linear;
@@ -356,32 +440,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    width: auto;
-    justify-content: center;
-  }
-  .marquee-track {
-    flex-wrap: wrap;
-    flex-shrink: 1;
-    width: 100%;
-    justify-content: center;
-    row-gap: 1.75rem;
-  }
-  .marquee-track[aria-hidden="true"],
-  .marquee-repeat {
-    display: none;
-  }
-  .logo-strip {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .logo-strip .marquee-track {
-    row-gap: 0.9rem;
-  }
   .work-card .shot-desktop,
   .work-card .shot-mobile,
   .work-card .card-arrow,
-  .link-underline {
+  .link-underline,
+  .octavo a {
     transition: none;
   }
 }
@@ -421,16 +484,6 @@
   to {
     -webkit-mask-position: 4% 0;
     mask-position: 4% 0;
-  }
-}
-@keyframes line-rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 @keyframes reveal {

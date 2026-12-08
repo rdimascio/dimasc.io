@@ -162,8 +162,8 @@ export function articleLd(article: Article): JsonLd {
   };
 }
 
-export function homeGraph(plans: readonly Plan[], faq: readonly FaqItem[]): JsonLd {
-  return { "@context": SCHEMA_CONTEXT, "@graph": [businessLd(plans), personLd(), websiteLd(), faqLd(faq)] };
+export function homeGraph(plans: readonly Plan[]): JsonLd {
+  return { "@context": SCHEMA_CONTEXT, "@graph": [businessLd(plans), personLd(), websiteLd()] };
 }
 
 export function pageGraph(...nodes: readonly JsonLd[]): JsonLd {

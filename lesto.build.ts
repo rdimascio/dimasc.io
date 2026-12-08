@@ -35,6 +35,9 @@ const FONT_FILES = [
     to: "fonts/InstrumentSerif-Italic.woff2",
   },
   { from: "node_modules/@fontsource/instrument-serif/LICENSE", to: "fonts/InstrumentSerif-LICENSE.txt" },
+  { from: "node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2", to: "fonts/EBGaramond-Regular.woff2" },
+  { from: "node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff2", to: "fonts/EBGaramond-Italic.woff2" },
+  { from: "node_modules/@fontsource/eb-garamond/LICENSE", to: "fonts/EBGaramond-LICENSE.txt" },
 ] as const;
 
 async function bundle(entry: string): Promise<string> {
