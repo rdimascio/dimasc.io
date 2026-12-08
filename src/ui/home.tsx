@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
 
 import { ARTICLES_ROUTE, type Article, type Plan } from "../content";
-import { AI_TOOL_NAMES_COPY, CONTACT_EMAIL, PRIVACY_ROUTE, SITE_NAME_PROPER, WORKSHOP_ROUTE } from "../site";
+import { AI_TOOL_NAMES_COPY, CONTACT_EMAIL, WORKSHOP_ROUTE } from "../site";
 import { homeGraph } from "../structured-data";
 import { JsonLd } from "./json-ld";
+import { OctavoFrame } from "./octavo";
 
 export const HOME_TOWN = "Anaheim Hills";
 export const HOME_STATE = "California";
@@ -15,7 +16,6 @@ export const HOME_AGENCY_LINE = "Most of what an agency bills you for each month
 export const LESSON_LINK_LABEL = "a free lesson";
 export const WORKSHOP_LINK_LABEL = "the next live workshop";
 export const EMAIL_LINK_LABEL = "write to me";
-export const PRIVACY_LINK_LABEL = "Privacy";
 
 const HEADLINE_REST = HOME_HEADLINE.slice(HOME_LEAD.length);
 const MAILTO = `mailto:${CONTACT_EMAIL}`;
@@ -54,17 +54,19 @@ export interface HomeContent {
   readonly articles: readonly Article[];
 }
 
+function Place(): ReactElement {
+  return (
+    <>
+      {HOME_TOWN}
+      <span className="octavo-wide">{`, ${HOME_STATE}`}</span>
+    </>
+  );
+}
+
 export function Home({ plans, articles }: HomeContent): ReactElement {
   return (
-    <div className="octavo">
+    <OctavoFrame aside={<Place />} linkHome={false}>
       <JsonLd data={homeGraph(plans)} />
-      <header className="octavo-head">
-        <span>{SITE_NAME_PROPER}</span>
-        <span>
-          {HOME_TOWN}
-          <span className="octavo-wide">{`, ${HOME_STATE}`}</span>
-        </span>
-      </header>
       <main className="octavo-main">
         <div className="octavo-page">
           <div>
@@ -82,10 +84,7 @@ export function Home({ plans, articles }: HomeContent): ReactElement {
           </div>
         </div>
       </main>
-      <footer className="octavo-foot">
-        <a href={PRIVACY_ROUTE}>{PRIVACY_LINK_LABEL}</a>
-      </footer>
-    </div>
+    </OctavoFrame>
   );
 }
 

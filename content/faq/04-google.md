@@ -1,6 +1,6 @@
 ---
-question: "will this get me to the top of google, or named by chatgpt?"
+question: "Will this get me to the top of Google, or named by ChatGPT?"
 order: 4
 ---
 
-nobody can honestly promise that, so i don't. i teach you to build + update your site yourself. what you do w/ it after is up to you.
+Nobody can honestly promise that, so I don't. I teach you to build and update your site yourself. What you do with it after is up to you.

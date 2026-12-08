@@ -30,7 +30,7 @@ import {
 } from "../src/check";
 import { PRIVACY_DESCRIPTION, PRIVACY_LEDE, PRIVACY_SECTIONS } from "../src/ui/privacy";
 import { clickIdOf, conversionsCsv, CSV_HEADER, googleAdsTime, keysSince, parseArgs } from "../scripts/export-ad-leads.mjs";
-import { LIST_NEXT_STEPS, LIST_SENT_HEADLINE } from "../src/ui/check";
+import { LIST_NEXT_STEPS, LIST_NEXT_TITLE, LIST_SENT_HEADLINE, LIST_SENT_TITLE } from "../src/ui/check";
 import { NOINDEX_ROUTES, siteRoutes, sitemapRoutes } from "../src/sitemap";
 import { BUSINESS_ID, htmlToText, PERSON_ID } from "../src/structured-data";
 import { JSON_LD_TYPE } from "../src/ui/json-ld";
@@ -68,7 +68,8 @@ import {
   SITE_URL,
   DATE_NOT_SET_LINE,
   HEADERS_FILE,
-  HOME_FONTS,
+  OCTAVO_FONTS,
+  OCTAVO_ROUTES,
   STUDIO_FONTS,
   WORKSHOP_PRICE_COPY,
   WORKSHOP_PRICE_LINE,
@@ -216,7 +217,7 @@ describe("site routes", () => {
     const html = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));
     const plans = await loadPlans();
 
-    expect(plans.map((plan) => plan.name)).toEqual(["the workshop", "the free stuff"]);
+    expect(plans.map((plan) => plan.name)).toEqual(["The workshop", "The free stuff"]);
     expect(plans.map((plan) => plan.price)).toEqual([WORKSHOP_PRICE_USD, undefined]);
     expect(html).toContain(WORKSHOP_PRICE_LINE);
     for (const plan of plans) {
@@ -278,7 +279,7 @@ describe("site routes", () => {
       }
     }
     const google = (await loadFaq()).find((item) => item.slug.endsWith("google"));
-    expect(htmlToText(google?.html ?? "")).toContain("nobody can honestly promise that");
+    expect(htmlToText(google?.html ?? "")).toContain("Nobody can honestly promise that");
   });
 
   it("renders the workshop page w/ every step in order, what it's not + the list form", async () => {
@@ -424,7 +425,7 @@ describe("site routes", () => {
   });
 
   it("draws the footer wordmark as a labelled pixel grid on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, WORKSHOP_ROUTE]) {
+    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
       const html = await text(await app.handle("GET", route));
       expect(html).toMatch(/<svg aria-label="Ryan DiMascio" class="pixel-wordmark[^"]*" role="img" viewBox="0 0 \d+ 7"/);
       expect((html.match(/class="pixel( pixel-accent)?"/g) ?? []).length).toBeGreaterThan(80);
@@ -432,7 +433,7 @@ describe("site routes", () => {
   });
 
   it("uses the signature as the site mark on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, WORKSHOP_ROUTE]) {
+    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
       const html = await text(await app.handle("GET", route));
       const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
       expect(header).toContain(`aria-label="${SITE_NAME_PROPER}"`);
@@ -520,7 +521,7 @@ describe("site routes", () => {
     }
   });
 
-  it("preloads only the fonts a page uses: EB Garamond on the home page, the studio fonts everywhere else", async () => {
+  it("preloads only the fonts a page uses: EB Garamond on the Octavo pages, the studio fonts everywhere else", async () => {
     const rules = new Map<string, string[]>();
     let path = "";
     for (const line of HEADERS_FILE.split("\n").filter((entry) => entry.trim() !== "")) {
@@ -535,12 +536,16 @@ describe("site routes", () => {
       lines.filter((line) => line.startsWith("Link:")).map((line) => /<([^>]+)>/.exec(line)?.[1]);
 
     expect(preloads(rules.get("/*") ?? [])).toEqual([...STUDIO_FONTS]);
-    const home = rules.get("/") ?? [];
-    expect(home[0]).toBe("! Link");
-    expect(preloads(home)).toEqual([...HOME_FONTS]);
+    expect(OCTAVO_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE]);
+    for (const route of OCTAVO_ROUTES) {
+      const lines = rules.get(route) ?? [];
+      expect({ route, first: lines[0] }).toEqual({ route, first: "! Link" });
+      expect({ route, preloads: preloads(lines) }).toEqual({ route, preloads: [...OCTAVO_FONTS] });
+      expect(await text(await app.handle("GET", route))).toContain('class="octavo"');
+    }
     const css = await Bun.file("app/styles/app.css").text();
     const garamond = [...css.matchAll(/url\("(\/fonts\/EBGaramond-[^"]+)"\)/g)].map((match) => match[1]);
-    expect(garamond.toSorted()).toEqual([...HOME_FONTS].toSorted());
+    expect(garamond.toSorted()).toEqual([...OCTAVO_FONTS].toSorted());
   });
 
   it("sets canonical and social metadata", async () => {
@@ -591,7 +596,7 @@ describe("site routes", () => {
     const footer = about.slice(about.indexOf("<footer"));
     expect(footer).toContain(SERVICE_AREA_COPY);
     expect(footer).toContain(PERSONA_TITLE);
-    expect((await loadFaq()).some((item) => item.question.includes("orange county"))).toBe(true);
+    expect((await loadFaq()).some((item) => item.question.includes(SERVICE_AREA.county))).toBe(true);
   });
 
   it("describes the business, owner and site in JSON-LD on the home page w/o an address or phone", async () => {
@@ -1066,8 +1071,8 @@ describe("site check form", () => {
     const html = decodeEntities(await text(response));
     expect(response.status).toBe(200);
     expect(html).toContain(LIST_SENT_HEADLINE);
-    expect(html).toContain("you're on the list.");
-    expect(html).toContain("what happens next");
+    expect(html).toContain(`${LIST_SENT_TITLE}.`);
+    expect(html).toContain(LIST_NEXT_TITLE);
     for (const step of LIST_NEXT_STEPS) expect(html).toContain(step);
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
     expect(sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles())).not.toContain(CHECK_SENT_ROUTE);

@@ -1,6 +1,6 @@
 ---
-question: "who runs it?"
+question: "Who runs it?"
 order: 8
 ---
 
-me, ryan. i've been a software engineer since 2017, and i build software w/ ai agents every day. i run every workshop myself.
+Me, Ryan. I've been a software engineer since 2017, and I build software with AI agents every day. I run every workshop myself.

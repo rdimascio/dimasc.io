@@ -332,6 +332,225 @@
     display: none;
   }
 }
+.octavo .octavo-head a {
+  color: var(--soft);
+  font-style: normal;
+  text-decoration-color: transparent;
+}
+.octavo .octavo-head a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.octavo-soft {
+  color: var(--soft);
+}
+.octavo-doc {
+  width: min(100%, 32em);
+  margin-inline: auto;
+  padding-block: clamp(40px, 8vh, 88px) clamp(56px, 11vh, 120px);
+  font-size: clamp(19px, 1rem + 0.45vw, 22px);
+  line-height: 1.5;
+}
+.octavo-doc h1,
+.octavo-doc h2,
+.octavo-doc h3,
+.octavo-doc p,
+.octavo-doc ol,
+.octavo-doc ul {
+  margin: 0;
+}
+.octavo-doc h1 {
+  font-size: clamp(2.1rem, 1.2rem + 3.2vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.octavo-doc h2 {
+  margin-top: 2.8em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+  font-size: 1em;
+  font-weight: 400;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+}
+.octavo-doc h3 {
+  font-size: 1em;
+  font-weight: 400;
+  font-style: italic;
+}
+.octavo-doc p + p,
+.octavo-doc ul + p,
+.octavo-doc ol + p {
+  margin-top: 0.75em;
+}
+.octavo-doc .octavo-lede {
+  margin-top: 0.8em;
+  font-size: 1.1em;
+}
+.octavo-doc .octavo-line {
+  margin: 0.15em 0 1.1em;
+  font-style: italic;
+}
+.octavo-doc h2 + :not(.octavo-line) {
+  margin-top: 0.7em;
+}
+.octavo-doc section + p {
+  margin-top: 1.6em;
+}
+.octavo-steps,
+.octavo-lines {
+  padding: 0;
+  list-style: none;
+}
+.octavo-steps > li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+}
+.octavo-steps > li + li {
+  margin-top: 1.1em;
+}
+.octavo-num {
+  color: var(--soft);
+}
+.octavo-steps p {
+  margin-top: 0.4em;
+}
+.octavo-doc .octavo-lines {
+  margin-block: 0.8em;
+}
+.octavo-lines > li {
+  padding-block: 0.4em;
+  border-top: 1px solid var(--rule);
+}
+.octavo-lines > li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.octavo-plan + .octavo-plan {
+  margin-top: 2em;
+}
+.octavo-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1em;
+  margin-bottom: 0.3em;
+}
+.octavo-plan + .octavo-soft {
+  margin-top: 1.6em;
+}
+.octavo-faq details {
+  border-top: 1px solid var(--rule);
+}
+.octavo-faq details:last-of-type {
+  border-bottom: 1px solid var(--rule);
+}
+.octavo-faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding-block: 0.55em;
+  cursor: pointer;
+  list-style: none;
+}
+.octavo-faq summary::-webkit-details-marker {
+  display: none;
+}
+.octavo-faq summary::after {
+  content: "+";
+  color: var(--soft);
+  transition: transform 0.2s;
+}
+.octavo-faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.octavo-faq summary:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+.octavo-answer {
+  padding-bottom: 0.8em;
+}
+.octavo-answer p + p {
+  margin-top: 0.6em;
+}
+.octavo-form {
+  display: grid;
+  gap: 1.1em;
+  margin-top: 1.4em;
+}
+.octavo-form label {
+  display: grid;
+  gap: 0.15em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--soft);
+}
+.octavo-optional {
+  font-variant-caps: normal;
+  letter-spacing: normal;
+  font-style: italic;
+}
+.octavo-form input[type="text"],
+.octavo-form input[type="email"],
+.octavo-form textarea {
+  width: 100%;
+  padding: 0.25em 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-variant-caps: normal;
+  letter-spacing: normal;
+}
+.octavo-form textarea {
+  min-height: 5.5em;
+  padding: 0.45em 0.6em;
+  border: 1px solid var(--rule);
+  resize: vertical;
+}
+.octavo-form input:focus,
+.octavo-form textarea:focus {
+  outline: none;
+  border-color: var(--lapis);
+  box-shadow: 0 1px 0 var(--lapis);
+}
+.octavo-form ::placeholder {
+  color: var(--soft);
+  opacity: 0.7;
+}
+.octavo-button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.45em 1.3em;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-style: italic;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.octavo-button:hover {
+  background: var(--lapis);
+}
+.octavo-button:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 3px;
+}
+.octavo-small {
+  font-size: 0.8em;
+  color: var(--soft);
+}
+.octavo-list {
+  scroll-margin-top: 1.5rem;
+}
 
 .pixel-wordmark .pixel-off {
   fill: color-mix(in srgb, var(--ink) 5%, transparent);
@@ -444,7 +663,9 @@
   .work-card .shot-mobile,
   .work-card .card-arrow,
   .link-underline,
-  .octavo a {
+  .octavo a,
+  .octavo-button,
+  .octavo-faq summary::after {
     transition: none;
   }
 }

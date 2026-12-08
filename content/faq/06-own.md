@@ -1,6 +1,6 @@
 ---
-question: "who owns the site?"
+question: "Who owns the site?"
 order: 6
 ---
 
-you do. it lives on accounts in your name. there's no retainer + nothing to cancel w/ me.
+You do. It lives on accounts in your name. There's no retainer and nothing to cancel with me.
