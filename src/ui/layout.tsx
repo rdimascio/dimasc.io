@@ -4,6 +4,7 @@ import {
   ABOUT_ROUTE,
   CONTACT_EMAIL,
   GITHUB_URL,
+  DATE_NOT_SET_LINE,
   LIST_CTA_SHORT,
   listHref,
   PERSONA_TITLE,
@@ -11,6 +12,7 @@ import {
   SERVICE_AREA_COPY,
   SITE_NAME,
   SITE_NAME_PROPER,
+  WORKSHOP_PRICE_LINE,
   WORKSHOP_ROUTE,
 } from "../site";
 import { ARTICLES_ROUTE } from "../content";
@@ -92,7 +94,7 @@ function ContactBand(): ReactElement {
         </h2>
         <div className="mt-14 grid gap-8 md:grid-cols-12 items-end">
           <p className="md:col-span-5 m-0 text-muted text-[1.1rem] leading-relaxed max-w-[28rem]">
-            no price or date yet. the list hears both first, and you can still say no. questions? email me.
+            {`${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} questions? email me.`}
           </p>
           <div className="md:col-span-7 flex flex-wrap gap-3 md:justify-end">
             <ArrowLink href={listHref()} tone="accent">

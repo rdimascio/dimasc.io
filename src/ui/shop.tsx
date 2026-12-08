@@ -1,15 +1,18 @@
 import type { ReactElement } from "react";
 
 import { type ShopAudit, type ShopFinding, shopShotSrc } from "../shops";
-import { introCallHref } from "../site";
+import { listHref, PRICED_LIST_CTA, WORKSHOP_HOURS, WORKSHOP_PRICE_LINE } from "../site";
 import { Eyebrow, FocusLayout, HEADING, LEDE, PAGE, WIDTH } from "./layout";
 
 export const SHOP_SHOT_WIDTH = 390;
 export const SHOP_SHOT_HEIGHT = 844;
-export const SHOP_YES_LINE = "want these fixed? grab 15 minutes.";
-export const SHOP_YES_NEXT = "i walk you through each fix on a quick call. no contract, no pitch deck.";
-export const SHOP_CTA_LABEL = "book 15 min";
-export const SHOP_REPLY_LINE = "or just reply \"yes\" to my email and i'll send you times.";
+export const SHOP_YES_LINE = "want to make these changes yourself?";
+export const SHOP_YES_NEXT = `i teach owners to run their own site w/ chatgpt or claude. it's a live workshop, about ${WORKSHOP_HOURS} hours, ${WORKSHOP_PRICE_LINE}. you leave w/ a site you can update by asking.`;
+export const SHOP_CTA_LABEL = PRICED_LIST_CTA;
+export const SHOP_REPLY_LINE = "or just reply to my email w/ any question.";
+export const SHOP_FIX_LABEL = "what you'd change yourself: ";
+export const SHOP_PLAN_EYEBROW = "in the workshop";
+export const SHOP_PLAN_TITLE = "what you'd do, in order";
 
 export function shopTitle(audit: ShopAudit): string {
   return `${audit.business}: ${audit.headline}`;
@@ -29,7 +32,7 @@ function Finding({ finding, index }: { finding: ShopFinding; index: number }): R
         <p className="mt-3 mb-0 text-[1.1rem] leading-relaxed">{finding.what}</p>
         <p className="mt-4 mb-0 text-muted text-[1.05rem] leading-relaxed">{finding.why}</p>
         <p className="mt-6 mb-0 text-[1.05rem] leading-relaxed">
-          <span className="font-medium">how i'd fix it: </span>
+          <span className="font-medium">{SHOP_FIX_LABEL}</span>
           {finding.fix}
         </p>
       </div>
@@ -73,9 +76,9 @@ function ShopPage({ audit }: { audit: ShopAudit }): ReactElement {
       <section aria-labelledby="plan-title" className={`${WIDTH} pt-20 pb-8`}>
         <div className="grid gap-10 md:grid-cols-12 border-t border-ink pt-8">
           <div className="md:col-span-5">
-            <Eyebrow>the plan</Eyebrow>
+            <Eyebrow>{SHOP_PLAN_EYEBROW}</Eyebrow>
             <h2 className="mt-6 mb-0 text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.035em] font-medium" id="plan-title">
-              what you get, in order
+              {SHOP_PLAN_TITLE}
             </h2>
           </div>
           <ol className="md:col-span-7 m-0 pl-5 grid gap-5 text-[1.05rem] leading-relaxed">
@@ -92,7 +95,7 @@ function ShopPage({ audit }: { audit: ShopAudit }): ReactElement {
           </h2>
           <p className="mt-6 mb-0 text-muted text-[1.05rem] leading-relaxed">{SHOP_YES_NEXT}</p>
           <p className="mt-8 mb-0">
-            <a className="inline-flex items-center rounded-full bg-accent text-on-accent px-7 py-4 font-medium hover:opacity-90" href={introCallHref()} rel="nofollow">
+            <a className="inline-flex items-center rounded-full bg-accent text-on-accent px-7 py-4 font-medium hover:opacity-90" href={listHref()} rel="nofollow">
               {SHOP_CTA_LABEL}
             </a>
           </p>

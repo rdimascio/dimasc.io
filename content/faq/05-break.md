@@ -3,4 +3,4 @@ question: "what if i break something?"
 order: 5
 ---
 
-you will, and that's fine. part of the workshop is undoing a change on purpose, so you know how to get back to a version that worked.
+you might, and that's fine. i'm there live while you build, so you're not stuck on your own.

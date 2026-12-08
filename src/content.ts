@@ -32,6 +32,7 @@ type RawArticle = RawBase & ArticleFrontmatter;
 export interface Plan {
   readonly slug: string;
   readonly name: string;
+  readonly price: number | undefined;
   readonly label: string;
   readonly summary: string;
   readonly features: readonly string[];
@@ -141,6 +142,7 @@ export async function loadPlans(): Promise<Plan[]> {
     .map((entry) => ({
       slug: slugOf(entry),
       name: entry.name,
+      price: entry.price,
       label: entry.label,
       summary: entry.summary,
       features: entry.features,

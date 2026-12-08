@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { ProcessStep } from "../content";
-import { AI_TOOLS_COPY, FIRST_AUDIENCE, HOW_ANCHOR, SERVICE_AREA_COPY, WORKSHOP_HOURS, WORKSHOP_NAME, WORKSHOP_ROUTE } from "../site";
+import { AI_TOOLS_COPY, FIRST_AUDIENCE, HOW_ANCHOR, SERVICE_AREA_COPY, WORKSHOP_HOURS, WORKSHOP_NAME, WORKSHOP_PRICE_COPY, WORKSHOP_PRICE_LINE, WORKSHOP_ROUTE } from "../site";
 import { breadcrumbLd, pageGraph } from "../structured-data";
 import { ListForm } from "./check";
 import { JsonLd } from "./json-ld";
@@ -9,12 +9,12 @@ import { Eyebrow, HEADING, LEDE, PAGE, SectionHead, WIDTH } from "./layout";
 
 export const WORKSHOP_TITLE = "build + run your own website w/ ai";
 export const WORKSHOP_DESCRIPTION = `a live ${WORKSHOP_HOURS}-hour workshop for small business owners. you leave w/ a live site you can update by asking ${AI_TOOLS_COPY}.`;
-export const WORKSHOP_LEDE = `a live online class for a small group of owners, about ${WORKSHOP_HOURS} hours. you leave w/ a live site + the skill to update it w/ ${AI_TOOLS_COPY}. first up: ${FIRST_AUDIENCE} in ${SERVICE_AREA_COPY}.`;
+export const WORKSHOP_LEDE = `a live online class for a small group of owners, about ${WORKSHOP_HOURS} hours, ${WORKSHOP_PRICE_LINE}. you leave w/ a live site + the skill to update it w/ ${AI_TOOLS_COPY}. first up: ${FIRST_AUDIENCE} in ${SERVICE_AREA_COPY}.`;
 
 export const WORKSHOP_IS_NOT = [
   "a course you watch alone + never finish",
   "a promise of a google rank or a mention by chatgpt",
-  "a monthly retainer. you pay once + keep the skill",
+  `a monthly retainer. you pay ${WORKSHOP_PRICE_COPY} once + keep the skill`,
 ] as const;
 
 function stepNumber(step: number): string {

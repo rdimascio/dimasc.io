@@ -66,6 +66,10 @@ import {
   SERVICE_AREA_COPY,
   SITE_NAME_PROPER,
   SITE_URL,
+  DATE_NOT_SET_LINE,
+  WORKSHOP_PRICE_COPY,
+  WORKSHOP_PRICE_LINE,
+  WORKSHOP_PRICE_USD,
   WORKSHOP_ROUTE,
   WWW_HOST,
 } from "../src/site";
@@ -105,7 +109,12 @@ function decodeEntities(html: string): string {
   return html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
 }
 
-const PRICE_SHAPE = /\$\s?\d/;
+const PRICE_SHAPE = /\$\s?\d[\d,.]*/g;
+
+function pricesIn(html: string): string[] {
+  return [...htmlToText(withoutJsonLd(html)).matchAll(PRICE_SHAPE)].map((match) => match[0]);
+}
+const PRICE_NOT_SET_COPY = ["price + the first date", "price + a date", "no price", "price + first date"];
 const RETAINER_COPY = ["care from", "monthly help", "one project", "free site check", "fixes under", "website care", "i fix yours", "look after"];
 const EM_DASH = "\u2014";
 const FRONT_END_ONLY_CLIENT = /blackstone|stanford/i;
@@ -192,11 +201,13 @@ beforeAll(async () => {
 });
 
 describe("site routes", () => {
-  it("renders the workshop + the free stuff w/ the list cta, no price + no date, and the FAQ", async () => {
+  it("renders the workshop at $97 per seat + the free stuff w/ the list cta, no date, and the FAQ", async () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     const plans = await loadPlans();
 
     expect(plans.map((plan) => plan.name)).toEqual(["the workshop", "the free stuff"]);
+    expect(plans.map((plan) => plan.price)).toEqual([WORKSHOP_PRICE_USD, undefined]);
+    expect(html).toContain(WORKSHOP_PRICE_LINE);
     for (const plan of plans) {
       expect(html).toContain(plan.name);
       expect(html).toContain(plan.label);
@@ -205,7 +216,7 @@ describe("site routes", () => {
     expect(html).toContain(NOT_SET_LINE);
     expect(html).toContain(LIST_CTA);
     expect(html).toContain(listHref());
-    expect(html).not.toMatch(PRICE_SHAPE);
+    expect(new Set(pricesIn(html))).toEqual(new Set([WORKSHOP_PRICE_COPY]));
     for (const item of await loadFaq()) expect(html).toContain(item.question);
   });
 
@@ -213,7 +224,8 @@ describe("site routes", () => {
     for (const route of STUDIO_ROUTES) {
       const html = decodeEntities(await text(await app.handle("GET", route))).toLowerCase();
       for (const phrase of RETAINER_COPY) expect({ route, phrase, found: html.includes(phrase) }).toEqual({ route, phrase, found: false });
-      expect({ route, price: PRICE_SHAPE.test(htmlToText(html)) }).toEqual({ route, price: false });
+      for (const price of pricesIn(html)) expect({ route, price }).toEqual({ route, price: WORKSHOP_PRICE_COPY });
+      for (const phrase of PRICE_NOT_SET_COPY) expect({ route, phrase, found: html.includes(phrase) }).toEqual({ route, phrase, found: false });
     }
   });
 
@@ -251,7 +263,9 @@ describe("site routes", () => {
     expect(positions).toEqual(positions.toSorted((a, b) => a - b));
     for (const line of WORKSHOP_IS_NOT) expect(html).toContain(line);
     expect(html).toContain(`id="${LIST_ANCHOR}"`);
-    expect(html).not.toMatch(PRICE_SHAPE);
+    expect(html).toContain(WORKSHOP_PRICE_LINE);
+    expect(html).toContain(DATE_NOT_SET_LINE);
+    expect(html).not.toContain("undo a change on purpose");
   });
 
   it("shows Work in the nav whenever a case study card exists", async () => {
@@ -557,9 +571,9 @@ describe("site routes", () => {
     expect(business?.founder).toEqual({ "@id": PERSON_ID });
     const areas = JSON.stringify(business?.areaServed);
     for (const place of [SERVICE_AREA.county, ...SERVICE_AREA.cities]) expect(areas).toContain(place);
-    const offers = business?.makesOffer as { name: string; price?: string }[];
+    const offers = business?.makesOffer as { name: string; price?: string; priceCurrency?: string }[];
     expect(offers.map((offer) => offer.name)).toEqual((await loadPlans()).map((plan) => plan.name));
-    expect(offers.every((offer) => offer.price === undefined)).toBe(true);
+    expect(offers.map((offer) => [offer.price, offer.priceCurrency])).toEqual([[String(WORKSHOP_PRICE_USD), "USD"], [undefined, undefined]]);
     for (const gone of ["priceRange", "priceSpecification", "retainer"]) expect(JSON.stringify(business)).not.toContain(gone);
     for (const block of jsonLdBlocks(html)) {
       for (const banned of ["telephone", "address", "streetAddress", "postalCode"]) expect(block).not.toContain(`"${banned}"`);

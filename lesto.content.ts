@@ -25,6 +25,7 @@ export type ProcessStepFrontmatter = z.infer<typeof processStepFrontmatter>;
 
 export const planFrontmatter = z.object({
   name: z.string(),
+  price: z.number().int().positive().optional(),
   label: z.string(),
   summary: z.string(),
   features: z.array(z.string()).min(1),

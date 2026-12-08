@@ -17,36 +17,25 @@ export const GITHUB_URL = "https://github.com/rdimascio";
 export const ABOUT_ROUTE = "/about";
 export const PRIVACY_ROUTE = "/privacy";
 
-export const BOOKING_URL: string | null = "https://macro.com/app/book/fff6724e-3451-531c-89d4-a4cf94ba2161/quick-call";
 export const MAX_SUBSCRIPTION_CLIENTS: number | null = null;
-
-const INTRO_EMAIL_BODY = ["your business + website:", "", "what's broken or slowing you down:", "", "anything w/ a deadline:", ""].join(
-  "\n",
-);
 
 export function canonicalUrl(route: string): string {
   return route === "/" ? `${SITE_URL}/` : `${SITE_URL}${route}`;
 }
 
-function mailto(subject: string, body = INTRO_EMAIL_BODY): string {
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-export function introCallHref(): string {
-  return BOOKING_URL ?? mailto("quick call");
-}
-
-export function introCallLabel(): string {
-  return BOOKING_URL === null ? "email me to set up a call" : "book a 15-min call";
-}
-
 export const WORKSHOP_ROUTE = "/workshop";
 export const WORKSHOP_NAME = "the workshop";
 export const WORKSHOP_HOURS = 2;
+export const WORKSHOP_PRICE_USD = 97;
+export const WORKSHOP_PRICE_COPY = `$${WORKSHOP_PRICE_USD}`;
+export const WORKSHOP_PRICE_TERMS = "per seat, paid once";
+export const WORKSHOP_PRICE_LINE = `${WORKSHOP_PRICE_COPY} ${WORKSHOP_PRICE_TERMS}`;
+export const DATE_NOT_SET_LINE = "the first date is not set yet. the list hears it first.";
 export const AI_TOOLS = ["chatgpt", "claude", "gemini"] as const;
 export const AI_TOOLS_COPY = `${AI_TOOLS.slice(0, -1).join(", ")} or ${AI_TOOLS.at(-1)}`;
 export const FIRST_AUDIENCE = "hvac, electrical, plumbing + roofing shops";
 export const LIST_CTA = "get on the list for the first workshop";
+export const PRICED_LIST_CTA = `get on the list for the ${WORKSHOP_PRICE_COPY} workshop`;
 export const LIST_CTA_SHORT = "get on the list";
 export const LIST_ANCHOR = "list";
 export const HOW_ANCHOR = "how";

@@ -14,19 +14,19 @@ import {
   TURNSTILE_SCRIPT_SRC,
   TURNSTILE_SITEKEY,
 } from "../check";
-import { CONTACT_EMAIL, LIST_ANCHOR, LIST_CTA, PRIVACY_ROUTE } from "../site";
+import { CONTACT_EMAIL, DATE_NOT_SET_LINE, LIST_ANCHOR, LIST_CTA, PRIVACY_ROUTE, WORKSHOP_PRICE_LINE } from "../site";
 import { ArrowLink, Eyebrow, HEADING, LEDE, PAGE } from "./layout";
 
 export const LIST_FORM_TITLE = "get on the list";
-export const LIST_FORM_LEDE = "the price + the first date are not set yet. the list hears both first. being on the list costs nothing, and you can still say no.";
+export const LIST_FORM_LEDE = `the workshop is ${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} being on the list costs nothing, and you can still say no.`;
 export const LIST_SUBMIT_LABEL = "put me on the list";
 export const LIST_WEBSITE_LABEL = "your website now, if you have one";
 export const LIST_NOTE_LABEL = "your trade + what you want your site to do";
-export const LIST_SENT_HEADLINE = "you're on the list. i'll email you when the first workshop has a price + a date.";
+export const LIST_SENT_HEADLINE = "you're on the list. i'll email you when the first workshop has a date.";
 export const LIST_NEXT_STEPS = [
   "you're on the list for the first workshop",
-  "i email you the price + the date before i post them anywhere",
-  "you decide then. being on the list costs nothing",
+  "i email you the date before i post it anywhere",
+  `you decide then: ${WORKSHOP_PRICE_LINE}. being on the list costs nothing`,
   "want off the list? reply to any email + say so",
 ] as const;
 export const CHECK_EMAIL_FALLBACK = "rather email? write me at";

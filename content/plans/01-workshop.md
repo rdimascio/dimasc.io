@@ -1,6 +1,7 @@
 ---
 name: "the workshop"
-label: "price + first date: list first"
+price: 97
+label: "per seat, paid once"
 summary: "a live online class for a small group of owners. about 2 hours. you leave w/ a live site you can change by asking an ai."
 features:
   - "live, online, small group"

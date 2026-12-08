@@ -52,11 +52,18 @@ function areaServed(): JsonLd[] {
   ];
 }
 
+const CURRENCY = "USD";
+
+function priceLd(plan: Plan): JsonLd {
+  return plan.price === undefined ? {} : { price: String(plan.price), priceCurrency: CURRENCY };
+}
+
 function offerLd(plan: Plan): JsonLd {
   return {
     "@type": "Offer",
     name: plan.name,
     description: plan.summary,
+    ...priceLd(plan),
     itemOffered: { "@type": "Service", name: plan.name, provider: ref(BUSINESS_ID) },
   };
 }

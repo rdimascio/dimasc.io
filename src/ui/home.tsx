@@ -2,7 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 
 import { ARTICLES_ROUTE, type Article, type CaseStudy, type FaqItem, type Plan, type ProcessStep } from "../content";
 import { BRAND_LOGOS, logoSrc, opticalScale } from "../logos";
-import { AI_TOOLS_COPY, howHref, LIST_CTA, listHref, SERVICE_AREA_COPY, WORKSHOP_ROUTE } from "../site";
+import { AI_TOOLS_COPY, DATE_NOT_SET_LINE, howHref, LIST_CTA, listHref, SERVICE_AREA_COPY, WORKSHOP_PRICE_LINE, WORKSHOP_ROUTE } from "../site";
 import { homeGraph } from "../structured-data";
 import { WORK_ROUTE } from "../work";
 import { ArrowLink, Eyebrow, SectionHead, WIDTH } from "./layout";
@@ -19,13 +19,13 @@ export const LEAVE_WITH = [
   `changes made by asking ${AI_TOOLS_COPY}.`,
   "no developer on retainer to change your hours.",
 ] as const;
-export const NOT_SET_LINE = "the price + the first date are not set yet. the list hears both first.";
+export const NOT_SET_LINE = DATE_NOT_SET_LINE;
 export const HOW_LINK_LABEL = "how the workshop works";
 export const WORKSHOP_SECTION_ID = "workshop";
 
 export const BARRIERS = [
   { title: "the words", body: "hosting, dns, deploy. each one is a small step w/ a big name." },
-  { title: "the fear", body: "you can undo a change. once you've done it on purpose, the fear goes away." },
+  { title: "the fear", body: "it feels like one wrong click breaks it all. once you've made a change w/ help next to you, it's just a task." },
   { title: "the bill", body: "a monthly retainer for edits an ai subscription can make for you." },
 ] as const;
 
@@ -35,13 +35,23 @@ function sectionIndex(position: number): string {
   return `(${String(position).padStart(2, "0")})`;
 }
 
+function PlanPrice({ plan }: { plan: Plan }): ReactElement {
+  if (plan.price === undefined) return <p className="mt-6 mb-0 font-mono text-[0.8rem] tracking-[0.04em] text-accent">{plan.label}</p>;
+  return (
+    <p className="mt-6 mb-0 flex items-baseline gap-2">
+      <span className="text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none tracking-[-0.055em] font-medium">{`$${plan.price}`}</span>
+      <span className="text-muted">{plan.label}</span>
+    </p>
+  );
+}
+
 export function PlanCard({ plan }: { plan: Plan }): ReactElement {
   const tone = plan.featured ? "night border-line" : "bg-card border-line";
   return (
     <div className={`reveal flex flex-col rounded-[28px] border p-8 sm:p-10 ${tone}`}>
       <h3 className="m-0 text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-0.045em] font-medium">{plan.name}</h3>
       <p className="mt-4 mb-0 text-muted">{plan.summary}</p>
-      <p className="mt-6 mb-0 font-mono text-[0.8rem] tracking-[0.04em] text-accent">{plan.label}</p>
+      <PlanPrice plan={plan} />
       <ul className="mt-6 mb-10 p-0 list-none flex flex-col border-t border-line">
         {plan.features.map((feature) => (
           <li className="flex gap-3 border-b border-line py-3.5" key={feature}>
@@ -114,7 +124,7 @@ function Hero(): ReactElement {
         </h1>
         <div className="mt-8 sm:mt-12 grid gap-7 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
-            <p className="m-0 mb-3 text-[0.98rem] sm:text-[1.08rem] text-ink">a live 2-hour workshop. you leave w/:</p>
+            <p className="m-0 mb-3 text-[0.98rem] sm:text-[1.08rem] text-ink">{`a live 2-hour workshop, ${WORKSHOP_PRICE_LINE}. you leave w/:`}</p>
             <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-[0.98rem] sm:text-[1.08rem] leading-snug text-muted">
               {LEAVE_WITH.map((line) => (
                 <li className="flex gap-2.5" key={line}>
