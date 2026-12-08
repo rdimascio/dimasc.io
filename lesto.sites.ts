@@ -1,6 +1,6 @@
 import { defineSites } from "@lesto/sites";
 
-import { loadAllCaseStudies, loadArticles } from "./src/content";
+import { loadArticles } from "./src/content";
 import { previewDraftsFromEnv } from "./src/preview";
 import { loadShopAudits, shopRoute } from "./src/shops";
 import { siteRoutes } from "./src/sitemap";
@@ -12,8 +12,8 @@ export default defineSites([
     basePath: "/",
     pages: async () => {
       const previewDrafts = previewDraftsFromEnv();
-      const [studies, articles, shops] = await Promise.all([loadAllCaseStudies(), loadArticles(previewDrafts), loadShopAudits()]);
-      return [...siteRoutes(studies, articles, previewDrafts), ...shops.map((shop) => shopRoute(shop.slug))];
+      const [articles, shops] = await Promise.all([loadArticles(previewDrafts), loadShopAudits()]);
+      return [...siteRoutes(articles), ...shops.map((shop) => shopRoute(shop.slug))];
     },
   },
 ]);

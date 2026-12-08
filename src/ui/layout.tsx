@@ -16,7 +16,6 @@ import {
   WORKSHOP_ROUTE,
 } from "../site";
 import { ARTICLES_ROUTE } from "../content";
-import { WORK_ROUTE } from "../work";
 import { PixelWordmark } from "./pixel-wordmark";
 import { Signature } from "./signature";
 
@@ -111,7 +110,6 @@ function ContactBand(): ReactElement {
 }
 
 export interface NavSections {
-  readonly work: boolean;
   readonly articles: boolean;
 }
 
@@ -119,7 +117,6 @@ type NavSection = keyof NavSections | "always";
 
 const NAV: readonly { label: string; href: string; section: NavSection; hideNarrow: boolean }[] = [
   { label: "the workshop", href: WORKSHOP_ROUTE, section: "always", hideNarrow: true },
-  { label: "past work", href: WORK_ROUTE, section: "work", hideNarrow: true },
   { label: "articles", href: ARTICLES_ROUTE, section: "articles", hideNarrow: true },
   { label: "about", href: ABOUT_ROUTE, section: "always", hideNarrow: false },
 ];
