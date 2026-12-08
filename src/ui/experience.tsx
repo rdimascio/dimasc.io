@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { Demo, Experience, Role } from "../content";
-import { demoSrc } from "../work";
+import { demoSrc } from "../media";
 
 function DemoVideo({ demo }: { demo: Demo }): ReactElement {
   return (

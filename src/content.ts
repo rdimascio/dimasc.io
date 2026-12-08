@@ -5,7 +5,6 @@ import { runPipeline } from "@lesto/content-core/build";
 
 import config, {
   type ArticleFrontmatter,
-  type CaseStudyFrontmatter,
   type DemoFrontmatter,
   type ExperienceFrontmatter,
   type FaqFrontmatter,
@@ -22,7 +21,6 @@ interface RawBase {
   readonly rendered?: { readonly html: string };
 }
 
-type RawCaseStudy = RawBase & CaseStudyFrontmatter;
 type RawProcessStep = RawBase & ProcessStepFrontmatter;
 type RawPlan = RawBase & PlanFrontmatter;
 type RawFaq = RawBase & FaqFrontmatter;
@@ -48,23 +46,6 @@ export interface FaqItem {
   readonly html: string;
 }
 
-export interface CaseStudy {
-  readonly route: string;
-  readonly slug: string;
-  readonly title: string;
-  readonly summary: string;
-  readonly client: string | undefined;
-  readonly industry: string;
-  readonly year: number;
-  readonly services: readonly string[];
-  readonly stack: readonly string[];
-  readonly order: number;
-  readonly draft: boolean;
-  readonly html: string;
-}
-
-export const OPEN_QUESTION_MARKER = "TODO(ryan)";
-
 export interface ProcessStep {
   readonly slug: string;
   readonly title: string;
@@ -80,45 +61,6 @@ async function loadEntries(): Promise<RawBase[]> {
 
 function slugOf(entry: RawBase): string {
   return entry.file.pathSegments.join("/");
-}
-
-function toCaseStudy(entry: RawCaseStudy): CaseStudy {
-  const slug = slugOf(entry);
-  return {
-    route: `/work/${slug}`,
-    slug,
-    title: entry.title,
-    summary: entry.summary,
-    client: entry.client,
-    industry: entry.industry,
-    year: entry.year,
-    services: entry.services,
-    stack: entry.stack,
-    order: entry.order,
-    draft: entry.draft,
-    html: entry.rendered?.html ?? "",
-  };
-}
-
-export function assertNoOpenQuestions(study: CaseStudy): CaseStudy {
-  if (!study.draft && study.html.includes(OPEN_QUESTION_MARKER)) {
-    throw new Error(`case study "${study.slug}" is not a draft but still has ${OPEN_QUESTION_MARKER} lines`);
-  }
-  return study;
-}
-
-export async function loadAllCaseStudies(): Promise<CaseStudy[]> {
-  const entries = await loadEntries();
-  return entries
-    .filter((entry): entry is RawCaseStudy => entry.collection === "caseStudies")
-    .filter((entry) => entry.file.pathSegments.at(-1)?.startsWith("_") !== true)
-    .map(toCaseStudy)
-    .map(assertNoOpenQuestions)
-    .toSorted((a, b) => a.order - b.order || b.year - a.year || a.title.localeCompare(b.title));
-}
-
-export async function loadCaseStudies(): Promise<CaseStudy[]> {
-  return (await loadAllCaseStudies()).filter((study) => !study.draft);
 }
 
 export async function loadProcess(): Promise<ProcessStep[]> {

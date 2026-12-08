@@ -12,7 +12,7 @@ export function renderNotFound(): string {
   <body>
     <main class="max-w-[36rem] mx-auto py-28 px-6 text-center">
       <h1 class="text-5xl mb-2 tracking-[-0.04em] font-semibold">404</h1>
-      <p class="text-muted">that page isn't here. go <a class="underline underline-offset-4" href="/">home</a> or see <a class="underline underline-offset-4" href="/work">past work</a>.</p>
+      <p class="text-muted">that page isn't here. go <a class="underline underline-offset-4" href="/">home</a>.</p>
     </main>
   </body>
 </html>`;
