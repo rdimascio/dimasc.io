@@ -35,6 +35,13 @@ const FONT_FILES = [
     to: "fonts/InstrumentSerif-Italic.woff2",
   },
   { from: "node_modules/@fontsource/instrument-serif/LICENSE", to: "fonts/InstrumentSerif-LICENSE.txt" },
+  {
+    from: "node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
+    to: "fonts/HankenGrotesk-Variable.woff2",
+  },
+  { from: "node_modules/@fontsource-variable/hanken-grotesk/LICENSE", to: "fonts/HankenGrotesk-LICENSE.txt" },
+  { from: "node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2", to: "fonts/DMMono-Regular.woff2" },
+  { from: "node_modules/@fontsource/dm-mono/LICENSE", to: "fonts/DMMono-LICENSE.txt" },
 ] as const;
 
 async function bundle(entry: string): Promise<string> {

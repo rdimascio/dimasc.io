@@ -1,6 +1,6 @@
 ---
-question: "what if i break something?"
+question: "What if I break something?"
 order: 5
 ---
 
-you might, and that's fine. i'm there live while you build, so you're not stuck on your own.
+You might, and that's fine. I'm there live while you build, so you're not stuck on your own.

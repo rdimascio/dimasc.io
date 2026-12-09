@@ -7,11 +7,13 @@ import { ARTICLES_ROUTE, loadAllCaseStudies, loadArticles, loadExperience, loadF
 import { FEED_ROUTE } from "./feed";
 import {
   AGENTS_OG_IMAGE,
+  CALL_MINUTES,
   canonicalUrl,
   type OgImage,
   PRIVACY_ROUTE,
-  SERVICE_AREA_SHORT,
+  SERVICE_AREA,
   SITE_NAME,
+  SITE_NAME_PROPER,
   SITE_URL,
   STUDIO_OG_IMAGE,
   WORKSHOP_ROUTE,
@@ -24,7 +26,7 @@ import { makeHome } from "./ui/home";
 import { ABOUT_ROUTE, makeSiteLayout } from "./ui/layout";
 import { NOINDEX_ROUTES } from "./sitemap";
 import { makeWorkshop, WORKSHOP_DESCRIPTION, WORKSHOP_TITLE } from "./ui/workshop";
-import { LIST_SENT_HEADLINE, makeCheckSent } from "./ui/check";
+import { LIST_SENT_HEADLINE, LIST_SENT_TITLE, makeCheckSent } from "./ui/check";
 import { makePrivacy, PRIVACY_DESCRIPTION, PRIVACY_TITLE } from "./ui/privacy";
 import { CHECK_SENT_ROUTE } from "./check";
 import { makeCaseStudy, makeWorkIndex, makeWorkRequest } from "./ui/work";
@@ -91,9 +93,8 @@ const NOINDEX = { name: "robots", content: "noindex" } as const;
 const NOINDEX_FOLLOW = { name: "robots", content: "noindex, follow" } as const;
 const NOINDEX_NOFOLLOW = { name: "robots", content: "noindex, nofollow" } as const;
 
-export const HOME_TITLE = `run your own website w/ ai, ${SERVICE_AREA_SHORT} · ${SITE_NAME}`;
-export const HOME_DESCRIPTION =
-  "a live workshop for small business owners: build your own website, put it live + update it by asking chatgpt, claude or gemini. no retainer.";
+export const HOME_TITLE = `Free workflow call, ${SERVICE_AREA.county} · ${SITE_NAME_PROPER}`;
+export const HOME_DESCRIPTION = `I help small business owners in ${SERVICE_AREA.county} find what to improve and what to automate in their work. It starts with one free ${CALL_MINUTES}-minute call.`;
 
 function withMeta(metadata: PageMetadata, extra: PageMetadata["meta"]): PageMetadata {
   return { ...metadata, meta: [...(metadata.meta ?? []), ...(extra ?? [])] };
@@ -146,10 +147,9 @@ export async function buildAppConfig(
   }
 
   app = app
-    .layout(makeSiteLayout({ work: studies.length > 0, articles: articles.length > 0 }))
     .page("/", {
       static: true,
-      component: makeHome({ studies, plans, steps, faq, articles }),
+      component: makeHome({ plans, articles }),
       metadata: () =>
         seoMetadata({
           title: HOME_TITLE,
@@ -160,10 +160,22 @@ export async function buildAppConfig(
     })
     .page(WORKSHOP_ROUTE, {
       static: true,
-      component: makeWorkshop(steps),
+      component: makeWorkshop({ steps, plans, faq }),
       metadata: () =>
-        seoMetadata({ title: `${WORKSHOP_TITLE} · ${SITE_NAME}`, description: WORKSHOP_DESCRIPTION, route: WORKSHOP_ROUTE, type: "website" }),
+        seoMetadata({ title: `${WORKSHOP_TITLE} · ${SITE_NAME_PROPER}`, description: WORKSHOP_DESCRIPTION, route: WORKSHOP_ROUTE, type: "website" }),
     })
+    .page(CHECK_SENT_ROUTE, {
+      static: true,
+      component: makeCheckSent(),
+      metadata: () =>
+        routeMetadata({
+          title: `${LIST_SENT_TITLE} · ${SITE_NAME_PROPER}`,
+          description: LIST_SENT_HEADLINE,
+          route: CHECK_SENT_ROUTE,
+          type: "website",
+        }),
+    })
+    .layout(makeSiteLayout({ work: studies.length > 0, articles: articles.length > 0 }))
     .page(ABOUT_ROUTE, {
       static: true,
       component: makeAbout(experience),
@@ -180,18 +192,6 @@ export async function buildAppConfig(
     static: true,
     component: makePrivacy(),
     metadata: () => seoMetadata({ title: `${PRIVACY_TITLE} · ${SITE_NAME}`, description: PRIVACY_DESCRIPTION, route: PRIVACY_ROUTE, type: "website" }),
-  });
-
-  app = app.page(CHECK_SENT_ROUTE, {
-    static: true,
-    component: makeCheckSent(),
-    metadata: () =>
-      routeMetadata({
-        title: `you're on the list · ${SITE_NAME}`,
-        description: LIST_SENT_HEADLINE,
-        route: CHECK_SENT_ROUTE,
-        type: "website",
-      }),
   });
 
   if (studies.length > 0) {

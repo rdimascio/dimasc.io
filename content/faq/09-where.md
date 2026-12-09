@@ -1,6 +1,6 @@
 ---
-question: "is it only for orange county?"
+question: "Is it only for Orange County?"
 order: 9
 ---
 
-the first workshop is for trade shops in orange county, ca: hvac, electrical, plumbing + roofing. it's online, so owners anywhere in the us can get on the list.
+The first workshop is for trade shops in Orange County, CA: HVAC, electrical, plumbing and roofing. It's online, so owners anywhere in the US can get on the list.

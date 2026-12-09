@@ -94,7 +94,7 @@ function ContactBand(): ReactElement {
         </h2>
         <div className="mt-14 grid gap-8 md:grid-cols-12 items-end">
           <p className="md:col-span-5 m-0 text-muted text-[1.1rem] leading-relaxed max-w-[28rem]">
-            {`${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} questions? email me.`}
+            {`${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} Questions? Email me.`}
           </p>
           <div className="md:col-span-7 flex flex-wrap gap-3 md:justify-end">
             <ArrowLink href={listHref()} tone="accent">

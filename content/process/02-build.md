@@ -1,9 +1,9 @@
 ---
-title: "we build it together"
-summary: "live, in a small group. you tell the ai about your business. i explain each step in plain words."
+title: "We build it together"
+summary: "Live, in a small group. You tell the AI about your business. I explain each step in plain words."
 step: 2
 ---
 
-you describe your business the way you would to a new customer. the ai writes the site. i explain what it did + why, in plain words.
+You describe your business the way you would to a new customer. The AI writes the site. I explain what it did and why, in plain words.
 
-no code to learn. you read what the ai made, ask for changes, and check the result.
+No code to learn. You read what the AI made, ask for changes, and check the result.

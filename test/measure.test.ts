@@ -131,9 +131,13 @@ describe("attribution carry-through", () => {
       expect(url.searchParams.get("other")).toBeNull();
       expect(Date.parse(url.searchParams.get(CHECK_FIELD.clickedAt) ?? "")).not.toBeNaN();
     }
-    expect(hrefs.some((href) => href.endsWith(`#${LIST_ANCHOR}`))).toBe(true);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("etag")).toBeNull();
+
+    const about = formHrefs(await (await visit(`/about?gclid=${GCLID}&utm_source=gbp`)).text());
+    const listLinks = about.filter((href) => href.endsWith(`#${LIST_ANCHOR}`));
+    expect(listLinks.length).toBeGreaterThan(0);
+    for (const href of listLinks) expect(new URL(href, SITE_URL).searchParams.get("gclid")).toBe(GCLID);
   });
 
   it("drops invalid click ids + unsafe utm characters, and leaves a page w/o params untouched + cacheable", async () => {
@@ -150,7 +154,8 @@ describe("attribution carry-through", () => {
 
     const plain = await visit("/");
     expect(plain.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
-    expect(formHrefs(await plain.text())).toContain(listHref());
+    expect(new Set(formHrefs(await plain.text()))).toEqual(new Set([WORKSHOP_ROUTE]));
+    expect(formHrefs(await (await visit("/about")).text())).toContain(listHref());
     expect(carriedQuery(new URL(`${SITE_URL}/?gclid=a%20b&x=1`))).toBe("");
   });
 

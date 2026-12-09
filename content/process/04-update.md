@@ -1,7 +1,7 @@
 ---
-title: "you change it by asking"
-summary: "new hours, a new photo, a new page. you ask chatgpt, claude or gemini, then check the result."
+title: "You change it by asking"
+summary: "New hours, a new photo, a new page. You ask ChatGPT, Claude or Gemini, then check the result."
 step: 4
 ---
 
-you practice the changes owners make most: new hours, a new photo, a new service page. you ask the ai, check the result, and put it live.
+You practice the changes owners make most: new hours, a new photo, a new service page. You ask the AI, check the result, and put it live.
