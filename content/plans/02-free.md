@@ -1,12 +1,12 @@
 ---
-name: "the free stuff"
+name: "The free stuff"
 label: "free"
-summary: "short articles, posts + videos on running your own site w/ ai. no sign-up wall."
+summary: "Short articles, posts and videos on running your own site with AI. No sign-up wall."
 features:
-  - "one small task per article or video"
-  - "plain words, the jargon explained once"
-  - "the list hears when a new one is out"
-cta: "get on the list"
+  - "One small task per article or video"
+  - "Plain words, the jargon explained once"
+  - "The list hears when a new one is out"
+cta: "Get on the list"
 featured: false
 order: 2
 ---
