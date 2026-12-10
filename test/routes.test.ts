@@ -61,6 +61,7 @@ import {
   SITE_URL,
   DATE_NOT_SET_LINE,
   HEADERS_FILE,
+  STUDIO_FONT_PATHS,
   STUDIO_FONTS,
   WORKSHOP_PRICE_COPY,
   WORKSHOP_PRICE_LINE,
@@ -386,13 +387,13 @@ describe("site routes", () => {
     }
   });
 
-  it("preloads only the fonts a page uses: Hanken Grotesk + DM Mono on the Grid pages, the studio fonts everywhere else", async () => {
+  it("preloads only the fonts a page uses, w/ no catch-all preload + no detach line: Hanken Grotesk + DM Mono on the Grid pages, Geist on the private pages", async () => {
     const rules = new Map<string, string[]>();
     let path = "";
     for (const line of HEADERS_FILE.split("\n").filter((entry) => entry.trim() !== "")) {
       if (!line.startsWith(" ")) {
         path = line;
-        rules.set(path, []);
+        if (!rules.has(path)) rules.set(path, []);
       } else {
         rules.get(path)?.push(line.trim());
       }
@@ -400,13 +401,15 @@ describe("site routes", () => {
     const preloads = (lines: readonly string[]): (string | undefined)[] =>
       lines.filter((line) => line.startsWith("Link:")).map((line) => /<([^>]+)>/.exec(line)?.[1]);
 
-    expect(preloads(rules.get("/*") ?? [])).toEqual([...STUDIO_FONTS]);
+    expect(preloads(rules.get("/*") ?? [])).toEqual([]);
+    expect(HEADERS_FILE).not.toContain("! Link");
     expect(GRID_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE]);
     expect(GRID_FONT_PATHS).toEqual([...GRID_ROUTES, ARTICLES_ROUTE, `${ARTICLES_ROUTE}/*`]);
     for (const path of GRID_FONT_PATHS) {
-      const lines = rules.get(path) ?? [];
-      expect({ path, first: lines[0] }).toEqual({ path, first: "! Link" });
-      expect({ path, preloads: preloads(lines) }).toEqual({ path, preloads: [...GRID_FONTS] });
+      expect({ path, preloads: preloads(rules.get(path) ?? []) }).toEqual({ path, preloads: [...GRID_FONTS] });
+    }
+    for (const path of STUDIO_FONT_PATHS) {
+      expect({ path, preloads: preloads(rules.get(path) ?? []) }).toEqual({ path, preloads: [...STUDIO_FONTS] });
     }
     const articleRoutesBuilt = (await loadArticles(false)).flatMap((article) => [ARTICLES_ROUTE, article.route]);
     for (const route of [...GRID_ROUTES, ...articleRoutesBuilt]) {

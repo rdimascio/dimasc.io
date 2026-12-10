@@ -87,6 +87,7 @@ export const STUDIO_OG_IMAGE: OgImage = {
 export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE];
 
 export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2"] as const;
+export const STUDIO_FONT_PATHS = [`${SHOP_ROUTE_PREFIX}/*`] as const;
 export const GRID_FONTS = ["/fonts/HankenGrotesk-Variable.woff2", "/fonts/DMMono-Regular.woff2"] as const;
 const IMMUTABLE_PATHS = ["/fonts/*", "/media/*"] as const;
 const ONE_YEAR_SECONDS = 31_536_000;
@@ -99,8 +100,8 @@ export const HEADERS_FILE = [
   "/*",
   `  Strict-Transport-Security: max-age=${ONE_YEAR_SECONDS}; includeSubDomains`,
   "  X-Content-Type-Options: nosniff",
-  ...STUDIO_FONTS.map(fontPreload),
-  ...GRID_FONT_PATHS.flatMap((path) => [path, "  ! Link", ...GRID_FONTS.map(fontPreload)]),
+  ...GRID_FONT_PATHS.flatMap((path) => [path, ...GRID_FONTS.map(fontPreload)]),
+  ...STUDIO_FONT_PATHS.flatMap((path) => [path, ...STUDIO_FONTS.map(fontPreload)]),
   ...IMMUTABLE_PATHS.flatMap((path) => [path, `  Cache-Control: public, max-age=${ONE_YEAR_SECONDS}, immutable`]),
   ...[`${SHOP_ROUTE_PREFIX}/*`, `/${SHOP_ASSET_DIR}/*`].flatMap((path) => [path, `  ${SHOP_ROBOTS_HEADER}`]),
   "",
