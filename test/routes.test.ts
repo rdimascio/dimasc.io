@@ -39,6 +39,7 @@ import {
   ABOUT_ROUTE,
   CALL_BOOKING_HOST,
   CALL_BOOKING_URL,
+  CALL_ROUTE,
   CONTACT_EMAIL,
   GRID_FONT_PATHS,
   GRID_FONTS,
@@ -188,7 +189,7 @@ describe("site routes", () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     const copy = htmlToText(main);
-    const callLink = `href="${CALL_BOOKING_URL}"`;
+    const callLink = `href="${CALL_ROUTE}"`;
 
     expect(main).toMatch(/<h1[\s\S]*<\/h1>/);
     for (const line of [HOME_LEDE, HOME_CALL_STEPS, HOME_WHO, CALL_LINK_LABEL, WORKSHOP_LINK_LABEL]) expect(copy).toContain(line);
@@ -750,7 +751,7 @@ describe("site check form", () => {
     const workshop = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));
     const about = decodeEntities(await text(await app.handle("GET", ABOUT_ROUTE)));
     expect(workshop).toContain(`href="${listHref()}"`);
-    expect(about).toContain(`href="${CALL_BOOKING_URL}"`);
+    expect(about).toContain(`href="${CALL_ROUTE}"`);
     expect(about).toContain(`href="${WORKSHOP_ROUTE}"`);
     for (const html of [workshop, about]) expect(html).not.toContain("mailto:ryan@dimasc.io?subject=free%20site%20check");
   });

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { ARTICLES_ROUTE, type Article, type Plan } from "../content";
-import { AI_TOOL_NAMES_COPY, CALL_BOOKING_URL, CALL_MINUTES, CALL_PLACE, CALL_PRICE, HOME_PLACE, WORKSHOP_HOURS, WORKSHOP_ROUTE } from "../site";
+import { AI_TOOL_NAMES_COPY, CALL_MINUTES, CALL_PLACE, CALL_PRICE, CALL_ROUTE, HOME_PLACE, WORKSHOP_HOURS, WORKSHOP_ROUTE } from "../site";
 import { homeGraph } from "../structured-data";
 import { Arrow, GridFrame, LeadRow, Row } from "./grid";
 import { JsonLd } from "./json-ld";
@@ -34,7 +34,7 @@ const SECTIONS = {
 
 function CallLink({ lead }: { lead: boolean }): ReactElement {
   return (
-    <a className={lead ? "sheet-go sheet-go-lead" : "sheet-go"} href={CALL_BOOKING_URL}>
+    <a className={lead ? "sheet-go sheet-go-lead" : "sheet-go"} href={CALL_ROUTE}>
       {`${CALL_LINK_LABEL} `}
       <Arrow />
     </a>

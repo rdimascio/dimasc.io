@@ -11,7 +11,7 @@ export const PRIVACY_LEDE = "Short version: I keep what you send me through the 
 export const PRIVACY_DESCRIPTION = "What the workshop list form collects, where it goes, how Google ad clicks are measured and how to get your info deleted.";
 
 export const NO_SCRIPTS_LINE = "No analytics scripts, no ad tracking scripts and no ad cookies. The site doesn't set any cookies of its own.";
-export const SERVER_COUNTING_LINE = "I count page views and form use on the server, with no cookies and no personal data.";
+export const SERVER_COUNTING_LINE = "I count page views, form use and clicks on the booking link on the server, with no cookies and no personal data.";
 
 interface PrivacySection {
   readonly title: string;

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { Experience } from "../content";
-import { ABOUT_ROUTE, CALL_BOOKING_URL, GITHUB_URL, HOME_PLACE, PERSONA_TITLE, SERVICE_AREA_LABEL, WORKSHOP_ROUTE } from "../site";
+import { ABOUT_ROUTE, CALL_ROUTE, GITHUB_URL, HOME_PLACE, PERSONA_TITLE, SERVICE_AREA_LABEL, WORKSHOP_ROUTE } from "../site";
 import { breadcrumbLd, pageGraph } from "../structured-data";
 import { ExperienceTimeline, SkillsRow } from "./experience";
 import { Arrow, GridFrame, LeadRow, Row } from "./grid";
@@ -42,7 +42,7 @@ function AboutPage({ experience }: { experience: readonly Experience[] }): React
           <p>{HOME_CALL_STEPS}</p>
           <p>{HOME_START}</p>
           <p>
-            <a className="sheet-go" href={CALL_BOOKING_URL}>
+            <a className="sheet-go" href={CALL_ROUTE}>
               {`${CALL_LINK_LABEL} `}
               <Arrow />
             </a>
