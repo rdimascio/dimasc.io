@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 
 import type { Experience } from "../content";
-import { ABOUT_ROUTE, CALL_BOOKING_URL, GITHUB_URL, HOME_PLACE, PERSONA_TITLE, SERVICE_AREA_LABEL, WORKSHOP_ROUTE } from "../site";
+import { ABOUT_ROUTE, CALL_ROUTE, GITHUB_URL, HOME_PLACE, PERSONA_TITLE, SERVICE_AREA_LABEL, WORKSHOP_ROUTE } from "../site";
 import { breadcrumbLd, pageGraph } from "../structured-data";
 import { ExperienceTimeline, SkillsRow } from "./experience";
 import { Arrow, GridFrame, LeadRow, Row } from "./grid";
-import { CALL_LINK_LABEL, WORKSHOP_LINK_LABEL } from "./home";
+import { CALL_LINK_LABEL, HOME_CALL_STEPS, HOME_START, WORKSHOP_LINK_LABEL } from "./home";
 import { JsonLd } from "./json-ld";
 
 export const ABOUT_TITLE = "About";
@@ -21,6 +21,7 @@ export const ABOUT_PARAGRAPHS = [
 export const GITHUB_LINK_LABEL = "GitHub";
 
 const SECTIONS = {
+  call: "The free call",
   experience: "Where I've worked",
   skills: "Skills",
   elsewhere: "Elsewhere",
@@ -29,20 +30,24 @@ const SECTIONS = {
 function AboutPage({ experience }: { experience: readonly Experience[] }): ReactElement {
   return (
     <GridFrame current={null}>
-      <JsonLd data={pageGraph(breadcrumbLd([{ name: "about", route: ABOUT_ROUTE }]))} />
+      <JsonLd data={pageGraph(breadcrumbLd([{ name: ABOUT_TITLE, route: ABOUT_ROUTE }]))} />
       <main>
         <LeadRow name={ABOUT_PAGE_NAME} note={HOME_PLACE}>
           <p className="sheet-lede">{ABOUT_LEDE}</p>
           {ABOUT_PARAGRAPHS.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-          <p className="sheet-lead-go">
-            <a className="sheet-go sheet-go-lead" href={CALL_BOOKING_URL}>
+        </LeadRow>
+        <Row label={SECTIONS.call}>
+          <p>{HOME_CALL_STEPS}</p>
+          <p>{HOME_START}</p>
+          <p>
+            <a className="sheet-go" href={CALL_ROUTE}>
               {`${CALL_LINK_LABEL} `}
               <Arrow />
             </a>
           </p>
-        </LeadRow>
+        </Row>
         <Row label={SECTIONS.experience}>
           <ExperienceTimeline items={experience} />
         </Row>

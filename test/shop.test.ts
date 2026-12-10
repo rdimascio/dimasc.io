@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { type ShopAudit, shopAuditSchema } from "../src/shops";
+import { SIGNATURE } from "../src/signature";
 import { listHref, PRICED_LIST_CTA, WORKSHOP_PRICE_LINE } from "../src/site";
 import { makeShopPage, SHOP_CTA_LABEL, SHOP_FIX_LABEL, SHOP_PLAN_TITLE, SHOP_REPLY_LINE, SHOP_YES_NEXT } from "../src/ui/shop";
 
@@ -27,6 +28,13 @@ describe("shop audit page", () => {
     expect(html).toContain(SHOP_FIX_LABEL);
     expect(html).toContain(SHOP_PLAN_TITLE);
     for (const gone of ["how i'd fix it", "what you get, in order", "book 15 min", "quick call", "no contract"]) expect(html).not.toContain(gone);
+  });
+
+  it("keeps the studio frame on the private pages: a skip link, the signature mark + the pixel wordmark", () => {
+    const html = render();
+    expect(html).toContain('class="skip-link"');
+    expect(html).toContain(`d="${SIGNATURE.d.slice(0, 40)}`);
+    expect(html).toMatch(/<svg aria-label="Ryan DiMascio" class="pixel-wordmark[^"]*" role="img" viewBox="0 0 \d+ 7"/);
   });
 
   it("sends the cta to the workshop list at $97, w/ a reply-to-my-email fallback", () => {

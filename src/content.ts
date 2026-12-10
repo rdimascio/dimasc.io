@@ -107,7 +107,6 @@ export interface Experience {
   readonly role: string | undefined;
   readonly period: string | undefined;
   readonly current: boolean;
-  readonly compact: boolean;
   readonly order: number;
   readonly roles: readonly Role[];
   readonly demos: readonly Demo[];
@@ -126,7 +125,6 @@ export async function loadExperience(): Promise<Experience[]> {
       role: entry.role,
       period: entry.period,
       current: entry.current,
-      compact: entry.compact,
       order: entry.order,
       roles: entry.roles,
       demos: entry.demos,

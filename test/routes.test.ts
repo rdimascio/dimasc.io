@@ -39,13 +39,14 @@ import {
   ABOUT_ROUTE,
   CALL_BOOKING_HOST,
   CALL_BOOKING_URL,
+  CALL_ROUTE,
   CONTACT_EMAIL,
+  GRID_FONT_PATHS,
   GRID_FONTS,
   GRID_ROUTES,
   HOME_TOWN,
   howHref,
   LIST_ANCHOR,
-  LIST_CTA,
   listHref,
   PERSONA_TITLE,
   OG_IMAGE_ALT,
@@ -55,11 +56,12 @@ import {
   OG_IMAGE_WIDTH,
   PRIVACY_ROUTE,
   SERVICE_AREA,
-  SERVICE_AREA_COPY,
+  SERVICE_AREA_LABEL,
   SITE_NAME_PROPER,
   SITE_URL,
   DATE_NOT_SET_LINE,
   HEADERS_FILE,
+  STUDIO_FONT_PATHS,
   STUDIO_FONTS,
   WORKSHOP_PRICE_COPY,
   WORKSHOP_PRICE_LINE,
@@ -70,7 +72,6 @@ import {
 import { CALL_FACTS, CALL_LINK_LABEL, HOME_CALL_STEPS, HOME_LEDE, HOME_WHO, LESSON_LINK_LABEL, WORKSHOP_LINK_LABEL } from "../src/ui/home";
 import { FAQ_ANCHOR, OFFER_ANCHOR, WORKSHOP_IS_NOT } from "../src/ui/workshop";
 import { articleRoutes, articlesFeed, FEED_ROUTE } from "../src/feed";
-import { SIGNATURE } from "../src/signature";
 import { SKILLS } from "../src/ui/experience";
 import { outputPathFor, PERSONAL_PAGES, personalPageHtml } from "../src/personal";
 import { DEMO_SOURCE_DIR, demoSrc } from "../src/media";
@@ -112,7 +113,7 @@ function leadClaimsOnFrontEndOnlyClients(copy: string): string[] {
 }
 
 const JSON_LD_BLOCK = new RegExp(`<script type="${RegExp.escape(JSON_LD_TYPE)}">([\\s\\S]*?)</script>`, "g");
-const STUDIO_ROUTES = ["/", WORKSHOP_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE, CHECK_SENT_ROUTE] as const;
+const PUBLIC_ROUTES = ["/", WORKSHOP_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE, CHECK_SENT_ROUTE] as const;
 const MAX_TITLE_LENGTH = 65;
 const MAX_DESCRIPTION_LENGTH = 155;
 
@@ -153,7 +154,7 @@ function requestTo(url: string): Request {
 }
 
 function luxuryPresenceRoles(experience: Awaited<ReturnType<typeof loadExperience>>): readonly unknown[] {
-  return experience.find((item) => item.company === "luxury presence")?.roles ?? [];
+  return experience.find((item) => item.company === "Luxury Presence")?.roles ?? [];
 }
 
 let app: App;
@@ -179,7 +180,7 @@ describe("site routes", () => {
     expect(html).toContain(`id="${OFFER_ANCHOR}"`);
     expect(html).toContain(`id="${FAQ_ANCHOR}"`);
     expect(html).toContain(DATE_NOT_SET_LINE);
-    expect(html).toContain(LIST_CTA);
+    for (const plan of plans) expect(html).toContain(plan.cta);
     expect(html).toContain(listHref());
     expect(new Set(pricesIn(html))).toEqual(new Set([WORKSHOP_PRICE_COPY]));
     for (const item of await loadFaq()) expect(html).toContain(item.question);
@@ -189,7 +190,7 @@ describe("site routes", () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     const copy = htmlToText(main);
-    const callLink = `href="${CALL_BOOKING_URL}"`;
+    const callLink = `href="${CALL_ROUTE}"`;
 
     expect(main).toMatch(/<h1[\s\S]*<\/h1>/);
     for (const line of [HOME_LEDE, HOME_CALL_STEPS, HOME_WHO, CALL_LINK_LABEL, WORKSHOP_LINK_LABEL]) expect(copy).toContain(line);
@@ -215,7 +216,7 @@ describe("site routes", () => {
   });
 
   it("drops the done-for-you + retainer offer from every public page", async () => {
-    for (const route of STUDIO_ROUTES) {
+    for (const route of PUBLIC_ROUTES) {
       const html = decodeEntities(await text(await app.handle("GET", route))).toLowerCase();
       for (const phrase of RETAINER_COPY) expect({ route, phrase, found: html.includes(phrase) }).toEqual({ route, phrase, found: false });
       for (const price of pricesIn(html)) expect({ route, price }).toEqual({ route, price: WORKSHOP_PRICE_COPY });
@@ -224,7 +225,7 @@ describe("site routes", () => {
   });
 
   it("never promises a rank or a chatgpt mention, and uses no em dash in copy", async () => {
-    for (const route of STUDIO_ROUTES) {
+    for (const route of PUBLIC_ROUTES) {
       const html = decodeEntities(await text(await app.handle("GET", route)));
       expect({ route, dash: html.includes(EM_DASH) }).toEqual({ route, dash: false });
       const copy = htmlToText(withoutJsonLd(html)).toLowerCase();
@@ -255,9 +256,9 @@ describe("site routes", () => {
 
   it("shows the work history on the about page, with luxury presence as a plain resume entry", async () => {
     const experience = await loadExperience();
-    expect(experience.map((item) => item.company)).toEqual(["every", "luxury presence", "10up", "channel bakers", "lender homepage"]);
+    expect(experience.map((item) => item.company)).toEqual(["Every", "Luxury Presence", "10up", "Channel Bakers", "Lender Homepage"]);
     expect(luxuryPresenceRoles(experience)).toHaveLength(4);
-    const luxuryPresence = experience.find((item) => item.company === "luxury presence");
+    const luxuryPresence = experience.find((item) => item.company === "Luxury Presence");
     expect(luxuryPresence?.demos).toEqual([]);
 
     const response = await app.handle("GET", ABOUT_ROUTE);
@@ -292,36 +293,30 @@ describe("site routes", () => {
   });
 
   it("never shows an open question or a phone number on a public page", async () => {
-    for (const route of STUDIO_ROUTES) {
+    for (const route of PUBLIC_ROUTES) {
       const html = await text(await app.handle("GET", route));
       expect(html).not.toContain("TODO");
       expect(html).not.toMatch(PHONE_NUMBER);
     }
   });
 
-  it("shows no client logos on any public page", async () => {
+  it("shows no picture + no client logo on any public page", async () => {
     const routes = sitemapRoutes(await loadAllArticles());
     for (const route of routes) {
       const html = await text(await app.handle("GET", route));
-      expect({ route, logos: html.includes("/images/logos/") }).toEqual({ route, logos: false });
+      expect({ route, pictures: /<img[\s>]|\/images\//.test(html) }).toEqual({ route, pictures: false });
     }
     for (const slug of EMPLOYER_LOGO_SLUGS) expect(await Bun.file(`assets/logos/${slug}.svg`).exists()).toBe(false);
   });
 
-  it("draws the footer wordmark as a labelled pixel grid on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
-      const html = await text(await app.handle("GET", route));
-      expect(html).toMatch(/<svg aria-label="Ryan DiMascio" class="pixel-wordmark[^"]*" role="img" viewBox="0 0 \d+ 7"/);
-      expect((html.match(/class="pixel( pixel-accent)?"/g) ?? []).length).toBeGreaterThan(80);
-    }
-  });
-
-  it("uses the signature as the site mark on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
+  it("gives every public page the same bar + a footer w/ the about and privacy links", async () => {
+    const articleRoutesBuilt = (await loadArticles(false)).flatMap((article) => [ARTICLES_ROUTE, article.route]);
+    for (const route of [...GRID_ROUTES, ...articleRoutesBuilt]) {
       const html = await text(await app.handle("GET", route));
       const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
-      expect(header).toContain(`aria-label="${SITE_NAME_PROPER}"`);
-      expect(header).toContain(`d="${SIGNATURE.d.slice(0, 40)}`);
+      const footer = html.slice(html.lastIndexOf("<footer"));
+      expect({ route, home: header.includes('href="/"'), workshop: header.includes(`href="${WORKSHOP_ROUTE}"`) }).toEqual({ route, home: true, workshop: true });
+      expect({ route, about: footer.includes(`href="${ABOUT_ROUTE}"`), privacy: footer.includes(`href="${PRIVACY_ROUTE}"`) }).toEqual({ route, about: true, privacy: true });
     }
   });
 
@@ -337,7 +332,7 @@ describe("site routes", () => {
     expect((await loadAllArticles()).some((article) => article.slug.startsWith("_"))).toBe(false);
   });
 
-  it("renders every article in preview, with the index, home section, nav link and noindex on drafts", async () => {
+  it("renders every article in preview, with the index, the home page link and noindex on drafts", async () => {
     const preview = await createApp(await buildAppConfig({ previewDrafts: true }));
     const articles = await loadArticles(true);
     expect(articles.length).toBeGreaterThan(0);
@@ -392,13 +387,13 @@ describe("site routes", () => {
     }
   });
 
-  it("preloads only the fonts a page uses: Hanken Grotesk + DM Mono on the Grid pages, the studio fonts everywhere else", async () => {
+  it("preloads only the fonts a page uses, w/ no catch-all preload + no detach line: Hanken Grotesk + DM Mono on the Grid pages, Geist on the private pages", async () => {
     const rules = new Map<string, string[]>();
     let path = "";
     for (const line of HEADERS_FILE.split("\n").filter((entry) => entry.trim() !== "")) {
       if (!line.startsWith(" ")) {
         path = line;
-        rules.set(path, []);
+        if (!rules.has(path)) rules.set(path, []);
       } else {
         rules.get(path)?.push(line.trim());
       }
@@ -406,13 +401,19 @@ describe("site routes", () => {
     const preloads = (lines: readonly string[]): (string | undefined)[] =>
       lines.filter((line) => line.startsWith("Link:")).map((line) => /<([^>]+)>/.exec(line)?.[1]);
 
-    expect(preloads(rules.get("/*") ?? [])).toEqual([...STUDIO_FONTS]);
-    expect(GRID_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE]);
-    for (const route of GRID_ROUTES) {
-      const lines = rules.get(route) ?? [];
-      expect({ route, first: lines[0] }).toEqual({ route, first: "! Link" });
-      expect({ route, preloads: preloads(lines) }).toEqual({ route, preloads: [...GRID_FONTS] });
-      expect(await text(await app.handle("GET", route))).toContain('class="sheet"');
+    expect(preloads(rules.get("/*") ?? [])).toEqual([]);
+    expect(HEADERS_FILE).not.toContain("! Link");
+    expect(GRID_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE]);
+    expect(GRID_FONT_PATHS).toEqual([...GRID_ROUTES, ARTICLES_ROUTE, `${ARTICLES_ROUTE}/*`]);
+    for (const path of GRID_FONT_PATHS) {
+      expect({ path, preloads: preloads(rules.get(path) ?? []) }).toEqual({ path, preloads: [...GRID_FONTS] });
+    }
+    for (const path of STUDIO_FONT_PATHS) {
+      expect({ path, preloads: preloads(rules.get(path) ?? []) }).toEqual({ path, preloads: [...STUDIO_FONTS] });
+    }
+    const articleRoutesBuilt = (await loadArticles(false)).flatMap((article) => [ARTICLES_ROUTE, article.route]);
+    for (const route of [...GRID_ROUTES, ...articleRoutesBuilt]) {
+      expect({ route, sheet: (await text(await app.handle("GET", route))).includes('class="sheet"') }).toEqual({ route, sheet: true });
     }
     const css = await Bun.file("app/styles/app.css").text();
     const gridFontUrls = [...css.matchAll(/url\("(\/fonts\/(?:HankenGrotesk|DMMono)-[^"]+)"\)/g)].map((match) => match[1]);
@@ -446,7 +447,7 @@ describe("site routes", () => {
   });
 
   it("ships no client script on the studio pages, only JSON-LD data blocks + the form page's one Turnstile script", async () => {
-    for (const route of STUDIO_ROUTES) {
+    for (const route of PUBLIC_ROUTES) {
       const html = await text(await app.handle("GET", route));
       expect(`${route}: ${withoutAllowedScripts(route, html)}`).not.toContain("<script");
       for (const block of jsonLdBlocks(html)) {
@@ -456,7 +457,7 @@ describe("site routes", () => {
     }
   });
 
-  it("names the service area in the home title + description, the studio footer and the FAQ, w/ a title + description that fit", async () => {
+  it("names the service area in the home title + description, the about page and the FAQ, w/ a title + description that fit", async () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60);
     expect(HOME_TITLE).toContain(SERVICE_AREA.county);
@@ -464,9 +465,8 @@ describe("site routes", () => {
     expect(html).toContain(`<title>${HOME_TITLE}</title>`);
     expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
     const about = decodeEntities(await text(await app.handle("GET", ABOUT_ROUTE)));
-    const footer = about.slice(about.indexOf("<footer"));
-    expect(footer).toContain(SERVICE_AREA_COPY);
-    expect(footer).toContain(PERSONA_TITLE);
+    expect(about).toContain(SERVICE_AREA_LABEL);
+    expect(about).toContain(PERSONA_TITLE);
     expect((await loadFaq()).some((item) => item.question.includes(SERVICE_AREA.county))).toBe(true);
   });
 
@@ -478,9 +478,12 @@ describe("site routes", () => {
     expect(business?.founder).toEqual({ "@id": PERSON_ID });
     const areas = JSON.stringify(business?.areaServed);
     for (const place of [SERVICE_AREA.county, ...SERVICE_AREA.cities]) expect(areas).toContain(place);
-    const offers = business?.makesOffer as { name: string; price?: string; priceCurrency?: string }[];
-    expect(offers.map((offer) => offer.name)).toEqual((await loadPlans()).map((plan) => plan.name));
-    expect(offers.map((offer) => [offer.price, offer.priceCurrency])).toEqual([[String(WORKSHOP_PRICE_USD), "USD"], [undefined, undefined]]);
+    const offers = business?.makesOffer as { name: string; price?: string; priceCurrency?: string; url?: string }[];
+    const [callOffer, ...planOffers] = offers;
+    expect([callOffer?.price, callOffer?.priceCurrency, callOffer?.url]).toEqual(["0", "USD", CALL_BOOKING_URL]);
+    expect(String(business?.description)).toContain("free");
+    expect(planOffers.map((offer) => offer.name)).toEqual((await loadPlans()).map((plan) => plan.name));
+    expect(planOffers.map((offer) => [offer.price, offer.priceCurrency])).toEqual([[String(WORKSHOP_PRICE_USD), "USD"], [undefined, undefined]]);
     for (const gone of ["priceRange", "priceSpecification", "retainer"]) expect(JSON.stringify(business)).not.toContain(gone);
     for (const block of jsonLdBlocks(html)) {
       for (const banned of ["telephone", "address", "streetAddress", "postalCode"]) expect(block).not.toContain(`"${banned}"`);
@@ -495,7 +498,7 @@ describe("site routes", () => {
     expect(questions.length).toBe((html.match(/<details/g) ?? []).length);
     expect(questions.map((question) => question.name)).toEqual(faq.map((item) => item.question));
     for (const question of questions) expect(question.acceptedAnswer.text).not.toMatch(/<[a-z]/);
-    for (const route of STUDIO_ROUTES.filter((route) => route !== WORKSHOP_ROUTE)) {
+    for (const route of PUBLIC_ROUTES.filter((route) => route !== WORKSHOP_ROUTE)) {
       expect(ldTypes(await text(await app.handle("GET", route)))).not.toContain("FAQPage");
     }
   });
@@ -747,12 +750,13 @@ describe("site check form", () => {
     expect(form).toContain(`href="mailto:${CONTACT_EMAIL}"`);
   });
 
-  it("points every free site check CTA at the form, not a mailto", async () => {
-    for (const route of [ABOUT_ROUTE, WORKSHOP_ROUTE]) {
-      const html = decodeEntities(await text(await app.handle("GET", route)));
-      expect(html).toContain(`href="${listHref()}"`);
-      expect(html).not.toContain("mailto:ryan@dimasc.io?subject=free%20site%20check");
-    }
+  it("points the workshop CTAs at the form + the about page at the booking page and the workshop, never a mailto", async () => {
+    const workshop = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));
+    const about = decodeEntities(await text(await app.handle("GET", ABOUT_ROUTE)));
+    expect(workshop).toContain(`href="${listHref()}"`);
+    expect(about).toContain(`href="${CALL_ROUTE}"`);
+    expect(about).toContain(`href="${WORKSHOP_ROUTE}"`);
+    for (const html of [workshop, about]) expect(html).not.toContain("mailto:ryan@dimasc.io?subject=free%20site%20check");
   });
 
   it("stores a valid request, emails it to me w/ the sender as reply-to, + sends the visitor to the thank-you page", async () => {
@@ -1174,7 +1178,9 @@ describe("privacy page", () => {
     expect(html).toContain(PRIVACY_LEDE);
     expect(html).toContain(PRIVACY_DESCRIPTION);
     for (const section of PRIVACY_SECTIONS) expect(html).toContain(section.title);
-    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
+    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) {
+      expect({ phrase, found: html.toLowerCase().includes(phrase) }).toEqual({ phrase, found: true });
+    }
     const footer = html.slice(html.indexOf("<footer"));
     expect(footer).toContain(`href="${PRIVACY_ROUTE}"`);
     const form = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));

@@ -2,6 +2,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { ABOUT_ROUTE, HOME_PLACE, PRIVACY_ROUTE, SITE_HOST, SITE_NAME_PROPER, WORKSHOP_ROUTE } from "../site";
 
+export const MAIN_ID = "main";
+export const SKIP_LINK_LABEL = "Skip to content";
 export const ABOUT_LINK_LABEL = "About";
 export const PRIVACY_LINK_LABEL = "Privacy";
 
@@ -22,6 +24,9 @@ export type GridPage = (typeof NAV)[number]["href"] | null;
 export function GridFrame({ current, children }: { current: GridPage; children: ReactNode }): ReactElement {
   return (
     <div className="sheet">
+      <a className="skip-link" href={`#${MAIN_ID}`}>
+        {SKIP_LINK_LABEL}
+      </a>
       <header className="sheet-bar">
         <p className="sheet-note">{SITE_HOST}</p>
         <nav aria-label="Pages" className="sheet-nav">
@@ -32,7 +37,7 @@ export function GridFrame({ current, children }: { current: GridPage; children: 
           ))}
         </nav>
       </header>
-      {children}
+      <div id={MAIN_ID}>{children}</div>
       <footer className="sheet-foot sheet-note">
         <p>{`${SITE_NAME_PROPER}, ${HOME_PLACE}`}</p>
         <nav aria-label="Site" className="sheet-foot-links">

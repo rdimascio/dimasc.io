@@ -6,9 +6,8 @@ import { articleLd, breadcrumbLd, pageGraph } from "../structured-data";
 import { GridFrame, LeadRow, Row } from "./grid";
 import { JsonLd } from "./json-ld";
 
-const ARTICLES_CRUMB = { name: "articles", route: ARTICLES_ROUTE } as const;
-
 export const ARTICLES_TITLE = "Articles";
+const ARTICLES_CRUMB = { name: ARTICLES_TITLE, route: ARTICLES_ROUTE } as const;
 export const ARTICLES_PAGE_NAME = [`${ARTICLES_TITLE}.`] as const;
 export const ARTICLES_NOTE = "Free lessons";
 export const ARTICLES_LEDE = "Notes on websites, tools and running a small business online.";
@@ -26,8 +25,13 @@ export function formatArticleDate(isoDate: string): string {
 function ArticleMeta({ article }: { article: Article }): ReactElement {
   return (
     <p className="sheet-note">
-      <time dateTime={article.published}>{formatArticleDate(article.published)}</time> · {article.minutes} min read
-      {article.draft ? " · draft" : ""}
+      <span className="sheet-nowrap">
+        <time dateTime={article.published}>{formatArticleDate(article.published)}</time>
+      </span>{" "}
+      <span className="sheet-nowrap">
+        · {article.minutes} min read
+        {article.draft ? " · draft" : ""}
+      </span>
     </p>
   );
 }
