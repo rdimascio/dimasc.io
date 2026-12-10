@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { CONTACT_EMAIL, PRIVACY_ROUTE } from "../site";
+import { CALL_BOOKING_HOST, CONTACT_EMAIL, PRIVACY_ROUTE } from "../site";
 import { breadcrumbLd, pageGraph } from "../structured-data";
 import { JsonLd } from "./json-ld";
 import { Eyebrow, HEADING, LEDE, PAGE } from "./layout";
@@ -36,6 +36,15 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   {
     title: "where it goes",
     body: <>it's stored on cloudflare, which runs this site, and emailed to me. i use it to email you about the workshop + reply to you. i don't sell it.</>,
+  },
+  {
+    title: "booking a call",
+    body: (
+      <>
+        the free call is booked on {CALL_BOOKING_HOST}, a calendar tool i use, not on this site. what you type there (your name, your email + your answers) goes to
+        that tool + onto my google calendar, so i can send you the invite.
+      </>
+    ),
   },
   {
     title: "google ads",

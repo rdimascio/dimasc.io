@@ -50,7 +50,8 @@ import {
 } from "../src/content";
 import {
   ABOUT_ROUTE,
-  callHref,
+  CALL_BOOKING_HOST,
+  CALL_BOOKING_URL,
   CONTACT_EMAIL,
   GRID_FONTS,
   GRID_ROUTES,
@@ -230,7 +231,7 @@ describe("site routes", () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     const copy = htmlToText(main);
-    const callLink = `href="${callHref()}"`;
+    const callLink = `href="${CALL_BOOKING_URL}"`;
 
     expect(main).toMatch(/<h1[\s\S]*<\/h1>/);
     for (const line of [HOME_LEDE, HOME_CALL_STEPS, HOME_WHO, CALL_LINK_LABEL, WORKSHOP_LINK_LABEL]) expect(copy).toContain(line);
@@ -1295,7 +1296,7 @@ describe("privacy page", () => {
     expect(html).toContain(PRIVACY_LEDE);
     expect(html).toContain(PRIVACY_DESCRIPTION);
     for (const section of PRIVACY_SECTIONS) expect(html).toContain(section.title);
-    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
+    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
     const footer = html.slice(html.indexOf("<footer"));
     expect(footer).toContain(`href="${PRIVACY_ROUTE}"`);
     const form = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));

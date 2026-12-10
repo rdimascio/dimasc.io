@@ -31,14 +31,10 @@ export const HOME_STATE = "California";
 export const HOME_PLACE = `${HOME_TOWN}, ${HOME_STATE}`;
 
 export const CALL_MINUTES = 30;
-export const CALL_PLACE = "Zoom";
+export const CALL_PLACE = "Google Meet";
 export const CALL_PRICE = "Free";
-export const CALL_BOOKING_URL: string | null = null;
-export const CALL_EMAIL_SUBJECT = "Free call";
-
-export function callHref(): string {
-  return CALL_BOOKING_URL ?? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(CALL_EMAIL_SUBJECT)}`;
-}
+export const CALL_BOOKING_HOST = "macro.com";
+export const CALL_BOOKING_URL = `https://${CALL_BOOKING_HOST}/app/book/fff6724e-3451-531c-89d4-a4cf94ba2161/workflow-call`;
 export const WORKSHOP_NAME = "The workshop";
 export const WORKSHOP_HOURS = 2;
 export const WORKSHOP_PRICE_USD = 97;
