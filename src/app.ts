@@ -58,7 +58,7 @@ export function seoMetadata(input: {
     title: input.title,
     description: input.description,
     meta: [
-      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:site_name", content: SITE_NAME_PROPER },
       { property: "og:title", content: input.title },
       { property: "og:type", content: input.type },
       { property: "og:url", content: url },

@@ -1,19 +1,19 @@
 ---
-title: "short lowercase title that says the point"
-summary: "one or two lines on what the reader gets out of this."
+title: "Short title that says the point"
+summary: "One or two lines on what the reader gets out of this."
 published: 2026-11-13
 tags: ["websites"]
 draft: true
 ---
 
-open w/ the point. short paragraphs, plain words, lowercase.
+Open with the point. Short paragraphs, plain words, sentence case.
 
-## a heading for each idea
+## A heading for each idea
 
-keep each section to one idea. use a list when you have 3+ things:
+Keep each section to one idea. Use a list when you have three or more things:
 
 - one thing
 - another thing
 - the last thing
 
-> a pull quote if something deserves it.
+> A sentence the reader can copy and type, if the lesson has one.

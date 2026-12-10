@@ -6,11 +6,9 @@ export const WWW_HOST = `www.${SITE_HOST}`;
 
 export const SERVICE_AREA = { county: "Orange County", state: "CA", cities: ["Tustin", "Corona"] } as const;
 export const SERVICE_AREA_LABEL = `${SERVICE_AREA.county}, ${SERVICE_AREA.state}`;
-export const SERVICE_AREA_COPY = SERVICE_AREA_LABEL.toLowerCase();
-export const SERVICE_AREA_SHORT = SERVICE_AREA.county.toLowerCase();
 export const SITE_NAME = "ryan dimascio";
 export const SITE_NAME_PROPER = "Ryan DiMascio";
-export const SITE_TAGLINE = "learn to run your own website w/ ai";
+export const SITE_TAGLINE = "Free lessons on running your own website with AI.";
 export const PERSONA_TITLE = "chief agent orchestrator @ dimasc.io";
 export const CONTACT_EMAIL = "ryan@dimasc.io";
 export const GITHUB_URL = "https://github.com/rdimascio";
@@ -50,11 +48,8 @@ function orList(items: readonly string[]): string {
 
 export const AI_TOOL_NAMES = ["ChatGPT", "Claude", "Gemini"] as const;
 export const AI_TOOL_NAMES_COPY = orList(AI_TOOL_NAMES);
-export const AI_TOOLS_COPY = orList(AI_TOOL_NAMES.map((name) => name.toLowerCase()));
 export const FIRST_AUDIENCE = "HVAC, electrical, plumbing and roofing shops";
-export const LIST_CTA = "Get on the list for the first workshop";
 export const PRICED_LIST_CTA = `get on the list for the ${WORKSHOP_PRICE_COPY} workshop`;
-export const LIST_CTA_SHORT = "get on the list";
 export const LIST_ANCHOR = "list";
 export const HOW_ANCHOR = "how";
 
@@ -70,7 +65,7 @@ export const OG_IMAGE_PATH = "/og.png";
 export const OG_IMAGE_SOURCE = "assets/og.png";
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const OG_IMAGE_ALT = "Ryan DiMascio. Run your own website with AI.";
+export const OG_IMAGE_ALT = "Ryan DiMascio. I help small business owners find what to improve and what to automate in their work.";
 
 export interface OgImage {
   readonly path: string;
@@ -90,7 +85,7 @@ export const STUDIO_OG_IMAGE: OgImage = {
 
 export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE];
 
-export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2", "/fonts/InstrumentSerif-Italic.woff2"] as const;
+export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2"] as const;
 export const GRID_FONTS = ["/fonts/HankenGrotesk-Variable.woff2", "/fonts/DMMono-Regular.woff2"] as const;
 const IMMUTABLE_PATHS = ["/fonts/*", "/media/*"] as const;
 const ONE_YEAR_SECONDS = 31_536_000;

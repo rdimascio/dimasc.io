@@ -31,11 +31,6 @@ const FONT_FILES = [
   { from: "node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", to: "fonts/GeistMono-Variable.woff2" },
   { from: "node_modules/geist/LICENSE.txt", to: "fonts/LICENSE.txt" },
   {
-    from: "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
-    to: "fonts/InstrumentSerif-Italic.woff2",
-  },
-  { from: "node_modules/@fontsource/instrument-serif/LICENSE", to: "fonts/InstrumentSerif-LICENSE.txt" },
-  {
     from: "node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
     to: "fonts/HankenGrotesk-Variable.woff2",
   },

@@ -141,7 +141,7 @@ function WorkshopPage({ steps, plans, faq }: WorkshopContent): ReactElement {
       <main>
         <LeadRow name={WORKSHOP_PAGE_NAME} note={WORKSHOP_TAUGHT_BY}>
           <p className="sheet-lede">{WORKSHOP_HEADLINE}</p>
-          <p className="sheet-lead-text">{WORKSHOP_LEDE}</p>
+          <p>{WORKSHOP_LEDE}</p>
           <p className="sheet-lead-go">
             <a className="sheet-go sheet-go-lead" href={listHref()}>
               {`${WORKSHOP_LIST_LINK} `}

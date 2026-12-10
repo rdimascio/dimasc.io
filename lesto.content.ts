@@ -51,7 +51,6 @@ export const experienceFrontmatter = z.object({
   role: z.string().optional(),
   period: z.string().optional(),
   current: z.boolean().default(false),
-  compact: z.boolean().default(false),
   order: z.number().int(),
   roles: z.array(roleFrontmatter).default([]),
   demos: z.array(demoFrontmatter).default([]),

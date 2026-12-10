@@ -1,6 +1,6 @@
 ---
 name: "The free stuff"
-label: "free"
+label: "Free"
 summary: "Short articles, posts and videos on running your own site with AI. No sign-up wall."
 features:
   - "One small task per article or video"

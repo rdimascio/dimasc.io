@@ -15,6 +15,7 @@ import {
 import { CONTACT_EMAIL, DATE_NOT_SET_LINE, LIST_ANCHOR, PRIVACY_ROUTE, WORKSHOP_NAME, WORKSHOP_PRICE_LINE } from "../site";
 import { Arrow, GridFrame, LeadRow, Row } from "./grid";
 
+export const TURNSTILE_THEME = "light";
 export const LIST_FORM_TITLE = "Get on the list";
 export const LIST_FORM_LEDE = `The workshop is ${WORKSHOP_PRICE_LINE}. ${DATE_NOT_SET_LINE} Being on the list costs nothing, and you can still say no.`;
 export const LIST_SUBMIT_LABEL = "Put me on the list";
@@ -87,7 +88,13 @@ export function ListForm(): ReactElement {
           </label>
         </div>
         <script async defer src={TURNSTILE_SCRIPT_SRC} />
-        <div className="cf-turnstile" data-action={TURNSTILE_ACTION} data-appearance={TURNSTILE_APPEARANCE} data-sitekey={TURNSTILE_SITEKEY} />
+        <div
+          className="cf-turnstile"
+          data-action={TURNSTILE_ACTION}
+          data-appearance={TURNSTILE_APPEARANCE}
+          data-sitekey={TURNSTILE_SITEKEY}
+          data-theme={TURNSTILE_THEME}
+        />
         <button className="sheet-submit" type="submit">
           <span>{LIST_SUBMIT_LABEL}</span>
           <Arrow />
