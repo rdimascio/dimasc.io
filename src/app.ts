@@ -6,6 +6,7 @@ import { lesto } from "@lesto/web";
 import { ARTICLES_ROUTE, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess } from "./content";
 import { FEED_ROUTE } from "./feed";
 import {
+  ABOUT_ROUTE,
   CALL_MINUTES,
   canonicalUrl,
   type OgImage,
@@ -17,10 +18,9 @@ import {
   STUDIO_OG_IMAGE,
   WORKSHOP_ROUTE,
 } from "./site";
-import { makeAbout } from "./ui/about";
-import { ARTICLES_LEDE, makeArticle, makeArticlesIndex } from "./ui/articles";
+import { ABOUT_DESCRIPTION, ABOUT_TITLE, makeAbout } from "./ui/about";
+import { ARTICLES_LEDE, ARTICLES_TITLE, makeArticle, makeArticlesIndex } from "./ui/articles";
 import { makeHome } from "./ui/home";
-import { ABOUT_ROUTE, makeSiteLayout } from "./ui/layout";
 import { NOINDEX_ROUTES } from "./sitemap";
 import { makeWorkshop, WORKSHOP_DESCRIPTION, WORKSHOP_TITLE } from "./ui/workshop";
 import { LIST_SENT_HEADLINE, LIST_SENT_TITLE, makeCheckSent } from "./ui/check";
@@ -157,14 +157,13 @@ export async function buildAppConfig(
           type: "website",
         }),
     })
-    .layout(makeSiteLayout({ articles: articles.length > 0 }))
     .page(ABOUT_ROUTE, {
       static: true,
       component: makeAbout(experience),
       metadata: () =>
         seoMetadata({
-          title: `about · ${SITE_NAME}`,
-          description: "senior software engineer since 2017. now i teach small business owners to run their own websites w/ ai.",
+          title: `${ABOUT_TITLE} · ${SITE_NAME_PROPER}`,
+          description: ABOUT_DESCRIPTION,
           route: ABOUT_ROUTE,
           type: "website",
         }),
@@ -173,7 +172,7 @@ export async function buildAppConfig(
   app = app.page(PRIVACY_ROUTE, {
     static: true,
     component: makePrivacy(),
-    metadata: () => seoMetadata({ title: `${PRIVACY_TITLE} · ${SITE_NAME}`, description: PRIVACY_DESCRIPTION, route: PRIVACY_ROUTE, type: "website" }),
+    metadata: () => seoMetadata({ title: `${PRIVACY_TITLE} · ${SITE_NAME_PROPER}`, description: PRIVACY_DESCRIPTION, route: PRIVACY_ROUTE, type: "website" }),
   });
 
   if (articles.length > 0) {
@@ -185,7 +184,7 @@ export async function buildAppConfig(
         withMeta(
           withFeedLink(
             seoMetadata({
-              title: `articles · ${SITE_NAME}`,
+              title: `${ARTICLES_TITLE} · ${SITE_NAME_PROPER}`,
               description: ARTICLES_LEDE,
               route: ARTICLES_ROUTE,
               type: "website",
@@ -202,7 +201,7 @@ export async function buildAppConfig(
       component: makeArticle(article),
       metadata: () => {
         const base = withFeedLink(
-          seoMetadata({ title: `${article.title} · ${SITE_NAME}`, description: article.summary, route: article.route, type: "article" }),
+          seoMetadata({ title: `${article.title} · ${SITE_NAME_PROPER}`, description: article.summary, route: article.route, type: "article" }),
         );
         const published = { property: "article:published_time", content: article.published };
         return withMeta(base, [published, ...(article.draft ? [NOINDEX] : [])]);

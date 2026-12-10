@@ -12,6 +12,7 @@ import config, {
   type PlanFrontmatter,
   type ProcessStepFrontmatter,
 } from "../lesto.content";
+import { ARTICLES_ROUTE } from "./site";
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -135,7 +136,7 @@ export async function loadExperience(): Promise<Experience[]> {
 }
 
 const WORDS_PER_MINUTE = 220;
-export const ARTICLES_ROUTE = "/articles";
+export { ARTICLES_ROUTE };
 
 export interface Article {
   readonly route: string;

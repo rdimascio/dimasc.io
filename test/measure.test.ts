@@ -134,8 +134,8 @@ describe("attribution carry-through", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("etag")).toBeNull();
 
-    const about = formHrefs(await (await visit(`/about?gclid=${GCLID}&utm_source=gbp`)).text());
-    const listLinks = about.filter((href) => href.endsWith(`#${LIST_ANCHOR}`));
+    const workshop = formHrefs(await (await visit(`${WORKSHOP_ROUTE}?gclid=${GCLID}&utm_source=gbp`)).text());
+    const listLinks = workshop.filter((href) => href.endsWith(`#${LIST_ANCHOR}`));
     expect(listLinks.length).toBeGreaterThan(0);
     for (const href of listLinks) expect(new URL(href, SITE_URL).searchParams.get("gclid")).toBe(GCLID);
   });
@@ -155,7 +155,8 @@ describe("attribution carry-through", () => {
     const plain = await visit("/");
     expect(plain.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
     expect(new Set(formHrefs(await plain.text()))).toEqual(new Set([WORKSHOP_ROUTE]));
-    expect(formHrefs(await (await visit("/about")).text())).toContain(listHref());
+    expect(formHrefs(await (await visit(WORKSHOP_ROUTE)).text())).toContain(listHref());
+    expect(formHrefs(await (await visit("/about")).text())).toContain(WORKSHOP_ROUTE);
     expect(carriedQuery(new URL(`${SITE_URL}/?gclid=a%20b&x=1`))).toBe("");
   });
 
@@ -242,7 +243,7 @@ describe("privacy + scripts", () => {
   it("says the site has no analytics scripts and counts page views + form use on the server", async () => {
     const html = await (await visit(PRIVACY_ROUTE)).text();
     const decoded = html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
-    expect(decoded).toContain("no analytics scripts");
+    expect(decoded.toLowerCase()).toContain("no analytics scripts");
     expect(decoded).toContain(NO_SCRIPTS_LINE);
     expect(decoded).toContain(SERVER_COUNTING_LINE);
     expect(decoded).not.toMatch(/no analytics,/);

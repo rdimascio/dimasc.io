@@ -3,11 +3,16 @@ import type { ReactElement } from "react";
 import type { Demo, Experience, Role } from "../content";
 import { demoSrc } from "../media";
 
+export const PERIOD_NOW = "Now";
+export const PERIOD_BEFORE = "Before";
+export const DEMOS_LABEL = "Experiments, built solo";
+export const DEMO_FULL_LABEL = "Watch the full demo, with sound";
+
 function DemoVideo({ demo }: { demo: Demo }): ReactElement {
   return (
     <video
       aria-label={`${demo.title}, ${demo.event.toLowerCase()}`}
-      className="block w-full h-auto"
+      className="sheet-video"
       controls
       height={demo.height}
       muted
@@ -23,33 +28,20 @@ function DemoVideo({ demo }: { demo: Demo }): ReactElement {
 
 function DemoTile({ demo }: { demo: Demo }): ReactElement {
   return (
-    <figure className="reveal m-0 flex flex-col" id={demo.slug}>
-      <div className="relative overflow-hidden rounded-[18px] border border-line bg-[#0b0a09]">
-        <DemoVideo demo={demo} />
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[rgba(10,9,8,0.72)] backdrop-blur px-3 py-1 font-mono text-[0.66rem] tracking-[0.04em] text-[#f3f0ea]">
-          {demo.event}
-        </span>
-      </div>
-      <figcaption className="mt-5">
-        <h4 className="m-0 text-[1.2rem] tracking-[-0.02em] font-medium">{demo.title}</h4>
-        <p className="m-0 mt-2 text-muted leading-relaxed">{demo.summary}</p>
+    <figure className="sheet-prose" id={demo.slug}>
+      <DemoVideo demo={demo} />
+      <figcaption className="sheet-prose">
+        <p className="sheet-note">{demo.event}</p>
+        <h4>{demo.title}</h4>
+        <p className="sheet-soft">{demo.summary}</p>
         {demo.points.length === 0 ? null : (
-          <ul className="m-0 mt-4 p-0 list-none flex flex-col gap-2 text-[0.95rem] text-ink-2">
+          <ul className="sheet-lines">
             {demo.points.map((point) => (
-              <li className="flex gap-3" key={point}>
-                <span className="text-accent" aria-hidden="true">
-                  –
-                </span>
-                <span>{point}</span>
-              </li>
+              <li key={point}>{point}</li>
             ))}
           </ul>
         )}
-        {demo.full === undefined ? null : (
-          <a className="link-underline inline-block mt-4 font-medium" href={demoSrc(demo.full)}>
-            watch the full demo, w/ sound
-          </a>
-        )}
+        {demo.full === undefined ? null : <a href={demoSrc(demo.full)}>{DEMO_FULL_LABEL}</a>}
       </figcaption>
     </figure>
   );
@@ -57,17 +49,12 @@ function DemoTile({ demo }: { demo: Demo }): ReactElement {
 
 function RoleBlock({ role, showTitle }: { role: Role; showTitle: boolean }): ReactElement {
   return (
-    <div className="border-l border-line pl-5">
-      {showTitle ? <h4 className="m-0 text-[1.05rem] tracking-[-0.01em] font-medium">{role.title}</h4> : null}
+    <div className="sheet-prose sheet-role">
+      {showTitle ? <h4>{role.title}</h4> : null}
       {role.points.length === 0 ? null : (
-        <ul className={`m-0 p-0 list-none flex flex-col gap-2.5 text-ink-2 leading-relaxed ${showTitle ? "mt-3" : ""}`}>
+        <ul className="sheet-lines">
           {role.points.map((point) => (
-            <li className="flex gap-3" key={point}>
-              <span className="text-accent shrink-0" aria-hidden="true">
-                –
-              </span>
-              <span>{point}</span>
-            </li>
+            <li key={point}>{point}</li>
           ))}
         </ul>
       )}
@@ -75,13 +62,13 @@ function RoleBlock({ role, showTitle }: { role: Role; showTitle: boolean }): Rea
   );
 }
 
-function CompanyName({ item, size }: { item: Experience; size: string }): ReactElement {
+function CompanyName({ item }: { item: Experience }): ReactElement {
   return (
-    <h3 className={`m-0 leading-[0.95] tracking-[-0.045em] font-medium ${size}`}>
+    <h3>
       {item.url === undefined ? (
         item.company
       ) : (
-        <a className="link-underline" href={item.url} rel="noopener">
+        <a href={item.url} rel="noopener">
           {item.company}
         </a>
       )}
@@ -89,59 +76,32 @@ function CompanyName({ item, size }: { item: Experience; size: string }): ReactE
   );
 }
 
-function CompactRow({ item }: { item: Experience }): ReactElement {
-  return (
-    <li className="reveal grid gap-3 md:grid-cols-12 border-t border-line py-7">
-      <div className="md:col-span-4 flex flex-col gap-2">
-        <p className="m-0 font-mono text-[0.72rem] tracking-[0.04em] text-muted">{item.period ?? "before"}</p>
-        <CompanyName item={item} size="text-[clamp(1.4rem,2.2vw,1.8rem)]" />
-        {item.role === undefined ? null : <p className="m-0 text-ink-2">{item.role}</p>}
-      </div>
-      <p className="md:col-span-8 m-0 text-muted leading-relaxed max-w-[40rem] md:pt-6">{item.description}</p>
-    </li>
-  );
+function periodLabel(item: Experience): string {
+  return item.period ?? (item.current ? PERIOD_NOW : PERIOD_BEFORE);
 }
 
 function ExperienceRow({ item }: { item: Experience }): ReactElement {
-  if (item.compact) return <CompactRow item={item} />;
   const multipleRoles = item.roles.length > 1;
   return (
-    <li className="reveal grid gap-6 md:grid-cols-12 border-t border-line py-10 sm:py-12">
-      <div className="md:col-span-4 flex flex-col gap-3">
-        <p className="m-0 font-mono text-[0.72rem] tracking-[0.04em] text-muted flex items-center gap-2">
-          {item.current ? (
-            <span className="relative inline-flex w-2 h-2" aria-hidden="true">
-              <span className="absolute inset-0 rounded-full bg-accent-bright opacity-60 motion-safe:animate-ping" />
-              <span className="relative w-2 h-2 rounded-full bg-accent-bright" />
-            </span>
-          ) : null}
-          {item.period ?? (item.current ? "now" : "before")}
-        </p>
-        <CompanyName item={item} size="text-[clamp(2rem,4.4vw,3.6rem)]" />
-        {item.role === undefined ? null : <p className="m-0 text-ink-2">{item.role}</p>}
-        {multipleRoles ? <p className="m-0 font-mono text-[0.72rem] tracking-[0.04em] text-muted">{item.roles.length} roles</p> : null}
+    <li>
+      <div className="sheet-job">
+        <CompanyName item={item} />
+        <p className="sheet-note">{periodLabel(item)}</p>
+        {item.role === undefined ? null : <p className="sheet-soft">{item.role}</p>}
       </div>
-      <div className="md:col-span-8 flex flex-col gap-10">
-        <p className="m-0 text-[clamp(1.15rem,1.8vw,1.45rem)] leading-[1.4] tracking-[-0.015em] max-w-[40rem] [text-wrap:pretty]">
-          {item.description}
-        </p>
-        {item.roles.length === 0 ? null : (
-          <div className="flex flex-col gap-8 max-w-[44rem]">
-            {item.roles.map((role) => (
-              <RoleBlock key={role.title} role={role} showTitle={multipleRoles} />
-            ))}
-          </div>
-        )}
-        {item.html.trim() === "" ? null : <div className="prose max-w-[40rem]" dangerouslySetInnerHTML={{ __html: item.html }} />}
+      <div className="sheet-prose">
+        <p>{item.description}</p>
+        {item.roles.map((role) => (
+          <RoleBlock key={role.title} role={role} showTitle={multipleRoles} />
+        ))}
+        {item.html.trim() === "" ? null : <div className="sheet-prose" dangerouslySetInnerHTML={{ __html: item.html }} />}
         {item.demos.length === 0 ? null : (
-          <div>
-            <p className="m-0 mb-6 font-mono text-[0.72rem] tracking-[0.04em] text-muted">experiments · built solo</p>
-            <div className="grid gap-10 lg:grid-cols-2">
-              {item.demos.map((demo) => (
-                <DemoTile demo={demo} key={demo.slug} />
-              ))}
-            </div>
-          </div>
+          <>
+            <p className="sheet-note">{DEMOS_LABEL}</p>
+            {item.demos.map((demo) => (
+              <DemoTile demo={demo} key={demo.slug} />
+            ))}
+          </>
         )}
       </div>
     </li>
@@ -149,37 +109,28 @@ function ExperienceRow({ item }: { item: Experience }): ReactElement {
 }
 
 export const SKILLS = [
-  { group: "frontend", items: ["react", "typescript", "next.js", "css modules", "tailwind", "shadcn/ui", "radix", "vite", "storybook"] },
-  { group: "backend", items: ["node.js", "postgres", "express", "graphql", "apollo", "nest.js", "prisma", "drizzle"] },
-  { group: "infrastructure", items: ["docker", "kubernetes", "aws", "terraform", "ci/cd", "vercel", "argo cd"] },
-  { group: "tools", items: ["git", "nx + monorepos", "playwright", "artillery", "postman"] },
+  { group: "Frontend", items: ["React", "TypeScript", "Next.js", "CSS Modules", "Tailwind", "shadcn/ui", "Radix", "Vite", "Storybook"] },
+  { group: "Backend", items: ["Node.js", "Postgres", "Express", "GraphQL", "Apollo", "Nest.js", "Prisma", "Drizzle"] },
+  { group: "Infrastructure", items: ["Docker", "Kubernetes", "AWS", "Terraform", "CI/CD", "Vercel", "Argo CD"] },
+  { group: "Tools", items: ["Git", "Nx and monorepos", "Playwright", "Artillery", "Postman"] },
 ] as const;
 
 export function SkillsRow(): ReactElement {
   return (
-    <div className="grid gap-8 md:grid-cols-12">
-      <p className="md:col-span-4 m-0 font-mono text-[0.72rem] tracking-[0.04em] text-muted">skills</p>
-      <dl className="md:col-span-8 m-0 grid gap-6 sm:grid-cols-2">
-        {SKILLS.map((skill) => (
-          <div key={skill.group}>
-            <dt className="text-[0.95rem] font-medium">{skill.group}</dt>
-            <dd className="m-0 mt-3 flex flex-wrap gap-2">
-              {skill.items.map((item) => (
-                <span className="rounded-full border border-line px-3 py-1 text-[0.85rem] text-ink-2" key={item}>
-                  {item}
-                </span>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="sheet-facts">
+      {SKILLS.map((skill) => (
+        <div key={skill.group}>
+          <dt>{skill.group}</dt>
+          <dd>{skill.items.join(", ")}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 export function ExperienceTimeline({ items }: { items: readonly Experience[] }): ReactElement {
   return (
-    <ol className="m-0 p-0 list-none border-b border-line">
+    <ol className="sheet-list">
       {items.map((item) => (
         <ExperienceRow item={item} key={item.slug} />
       ))}

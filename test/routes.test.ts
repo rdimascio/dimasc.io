@@ -40,6 +40,7 @@ import {
   CALL_BOOKING_HOST,
   CALL_BOOKING_URL,
   CONTACT_EMAIL,
+  GRID_FONT_PATHS,
   GRID_FONTS,
   GRID_ROUTES,
   HOME_TOWN,
@@ -55,7 +56,7 @@ import {
   OG_IMAGE_WIDTH,
   PRIVACY_ROUTE,
   SERVICE_AREA,
-  SERVICE_AREA_COPY,
+  SERVICE_AREA_LABEL,
   SITE_NAME_PROPER,
   SITE_URL,
   DATE_NOT_SET_LINE,
@@ -70,7 +71,6 @@ import {
 import { CALL_FACTS, CALL_LINK_LABEL, HOME_CALL_STEPS, HOME_LEDE, HOME_WHO, LESSON_LINK_LABEL, WORKSHOP_LINK_LABEL } from "../src/ui/home";
 import { FAQ_ANCHOR, OFFER_ANCHOR, WORKSHOP_IS_NOT } from "../src/ui/workshop";
 import { articleRoutes, articlesFeed, FEED_ROUTE } from "../src/feed";
-import { SIGNATURE } from "../src/signature";
 import { SKILLS } from "../src/ui/experience";
 import { outputPathFor, PERSONAL_PAGES, personalPageHtml } from "../src/personal";
 import { DEMO_SOURCE_DIR, demoSrc } from "../src/media";
@@ -153,7 +153,7 @@ function requestTo(url: string): Request {
 }
 
 function luxuryPresenceRoles(experience: Awaited<ReturnType<typeof loadExperience>>): readonly unknown[] {
-  return experience.find((item) => item.company === "luxury presence")?.roles ?? [];
+  return experience.find((item) => item.company === "Luxury Presence")?.roles ?? [];
 }
 
 let app: App;
@@ -255,9 +255,9 @@ describe("site routes", () => {
 
   it("shows the work history on the about page, with luxury presence as a plain resume entry", async () => {
     const experience = await loadExperience();
-    expect(experience.map((item) => item.company)).toEqual(["every", "luxury presence", "10up", "channel bakers", "lender homepage"]);
+    expect(experience.map((item) => item.company)).toEqual(["Every", "Luxury Presence", "10up", "Channel Bakers", "Lender Homepage"]);
     expect(luxuryPresenceRoles(experience)).toHaveLength(4);
-    const luxuryPresence = experience.find((item) => item.company === "luxury presence");
+    const luxuryPresence = experience.find((item) => item.company === "Luxury Presence");
     expect(luxuryPresence?.demos).toEqual([]);
 
     const response = await app.handle("GET", ABOUT_ROUTE);
@@ -308,20 +308,14 @@ describe("site routes", () => {
     for (const slug of EMPLOYER_LOGO_SLUGS) expect(await Bun.file(`assets/logos/${slug}.svg`).exists()).toBe(false);
   });
 
-  it("draws the footer wordmark as a labelled pixel grid on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
-      const html = await text(await app.handle("GET", route));
-      expect(html).toMatch(/<svg aria-label="Ryan DiMascio" class="pixel-wordmark[^"]*" role="img" viewBox="0 0 \d+ 7"/);
-      expect((html.match(/class="pixel( pixel-accent)?"/g) ?? []).length).toBeGreaterThan(80);
-    }
-  });
-
-  it("uses the signature as the site mark on every page in the studio layout", async () => {
-    for (const route of [ABOUT_ROUTE, PRIVACY_ROUTE]) {
+  it("gives every public page the same bar + a footer w/ the about and privacy links", async () => {
+    const articleRoutesBuilt = (await loadArticles(false)).flatMap((article) => [ARTICLES_ROUTE, article.route]);
+    for (const route of [...GRID_ROUTES, ...articleRoutesBuilt]) {
       const html = await text(await app.handle("GET", route));
       const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
-      expect(header).toContain(`aria-label="${SITE_NAME_PROPER}"`);
-      expect(header).toContain(`d="${SIGNATURE.d.slice(0, 40)}`);
+      const footer = html.slice(html.lastIndexOf("<footer"));
+      expect({ route, home: header.includes('href="/"'), workshop: header.includes(`href="${WORKSHOP_ROUTE}"`) }).toEqual({ route, home: true, workshop: true });
+      expect({ route, about: footer.includes(`href="${ABOUT_ROUTE}"`), privacy: footer.includes(`href="${PRIVACY_ROUTE}"`) }).toEqual({ route, about: true, privacy: true });
     }
   });
 
@@ -407,12 +401,16 @@ describe("site routes", () => {
       lines.filter((line) => line.startsWith("Link:")).map((line) => /<([^>]+)>/.exec(line)?.[1]);
 
     expect(preloads(rules.get("/*") ?? [])).toEqual([...STUDIO_FONTS]);
-    expect(GRID_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE]);
-    for (const route of GRID_ROUTES) {
-      const lines = rules.get(route) ?? [];
-      expect({ route, first: lines[0] }).toEqual({ route, first: "! Link" });
-      expect({ route, preloads: preloads(lines) }).toEqual({ route, preloads: [...GRID_FONTS] });
-      expect(await text(await app.handle("GET", route))).toContain('class="sheet"');
+    expect(GRID_ROUTES).toEqual(["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE]);
+    expect(GRID_FONT_PATHS).toEqual([...GRID_ROUTES, ARTICLES_ROUTE, `${ARTICLES_ROUTE}/*`]);
+    for (const path of GRID_FONT_PATHS) {
+      const lines = rules.get(path) ?? [];
+      expect({ path, first: lines[0] }).toEqual({ path, first: "! Link" });
+      expect({ path, preloads: preloads(lines) }).toEqual({ path, preloads: [...GRID_FONTS] });
+    }
+    const articleRoutesBuilt = (await loadArticles(false)).flatMap((article) => [ARTICLES_ROUTE, article.route]);
+    for (const route of [...GRID_ROUTES, ...articleRoutesBuilt]) {
+      expect({ route, sheet: (await text(await app.handle("GET", route))).includes('class="sheet"') }).toEqual({ route, sheet: true });
     }
     const css = await Bun.file("app/styles/app.css").text();
     const gridFontUrls = [...css.matchAll(/url\("(\/fonts\/(?:HankenGrotesk|DMMono)-[^"]+)"\)/g)].map((match) => match[1]);
@@ -456,7 +454,7 @@ describe("site routes", () => {
     }
   });
 
-  it("names the service area in the home title + description, the studio footer and the FAQ, w/ a title + description that fit", async () => {
+  it("names the service area in the home title + description, the about page and the FAQ, w/ a title + description that fit", async () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60);
     expect(HOME_TITLE).toContain(SERVICE_AREA.county);
@@ -464,9 +462,8 @@ describe("site routes", () => {
     expect(html).toContain(`<title>${HOME_TITLE}</title>`);
     expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
     const about = decodeEntities(await text(await app.handle("GET", ABOUT_ROUTE)));
-    const footer = about.slice(about.indexOf("<footer"));
-    expect(footer).toContain(SERVICE_AREA_COPY);
-    expect(footer).toContain(PERSONA_TITLE);
+    expect(about).toContain(SERVICE_AREA_LABEL);
+    expect(about).toContain(PERSONA_TITLE);
     expect((await loadFaq()).some((item) => item.question.includes(SERVICE_AREA.county))).toBe(true);
   });
 
@@ -747,12 +744,13 @@ describe("site check form", () => {
     expect(form).toContain(`href="mailto:${CONTACT_EMAIL}"`);
   });
 
-  it("points every free site check CTA at the form, not a mailto", async () => {
-    for (const route of [ABOUT_ROUTE, WORKSHOP_ROUTE]) {
-      const html = decodeEntities(await text(await app.handle("GET", route)));
-      expect(html).toContain(`href="${listHref()}"`);
-      expect(html).not.toContain("mailto:ryan@dimasc.io?subject=free%20site%20check");
-    }
+  it("points the workshop CTAs at the form + the about page at the booking page and the workshop, never a mailto", async () => {
+    const workshop = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));
+    const about = decodeEntities(await text(await app.handle("GET", ABOUT_ROUTE)));
+    expect(workshop).toContain(`href="${listHref()}"`);
+    expect(about).toContain(`href="${CALL_BOOKING_URL}"`);
+    expect(about).toContain(`href="${WORKSHOP_ROUTE}"`);
+    for (const html of [workshop, about]) expect(html).not.toContain("mailto:ryan@dimasc.io?subject=free%20site%20check");
   });
 
   it("stores a valid request, emails it to me w/ the sender as reply-to, + sends the visitor to the thank-you page", async () => {
@@ -1174,7 +1172,9 @@ describe("privacy page", () => {
     expect(html).toContain(PRIVACY_LEDE);
     expect(html).toContain(PRIVACY_DESCRIPTION);
     for (const section of PRIVACY_SECTIONS) expect(html).toContain(section.title);
-    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
+    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) {
+      expect({ phrase, found: html.toLowerCase().includes(phrase) }).toEqual({ phrase, found: true });
+    }
     const footer = html.slice(html.indexOf("<footer"));
     expect(footer).toContain(`href="${PRIVACY_ROUTE}"`);
     const form = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));

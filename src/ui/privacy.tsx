@@ -1,62 +1,59 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { CALL_BOOKING_HOST, CONTACT_EMAIL, PRIVACY_ROUTE } from "../site";
+import { CALL_BOOKING_HOST, CONTACT_EMAIL, PRIVACY_ROUTE, SITE_HOST } from "../site";
 import { breadcrumbLd, pageGraph } from "../structured-data";
+import { GridFrame, LeadRow, Row } from "./grid";
 import { JsonLd } from "./json-ld";
-import { Eyebrow, HEADING, LEDE, PAGE } from "./layout";
 
-export const PRIVACY_TITLE = "privacy";
-export const PRIVACY_LEDE = "short version: i keep what you send me through the workshop list form, and not much else.";
-export const PRIVACY_DESCRIPTION = "what the workshop list form collects, where it goes, how google ad clicks are measured + how to get your info deleted.";
+export const PRIVACY_TITLE = "Privacy";
+export const PRIVACY_PAGE_NAME = [`${PRIVACY_TITLE}.`] as const;
+export const PRIVACY_LEDE = "Short version: I keep what you send me through the workshop list form, and not much else.";
+export const PRIVACY_DESCRIPTION = "What the workshop list form collects, where it goes, how Google ad clicks are measured and how to get your info deleted.";
 
-export const NO_SCRIPTS_LINE = "no analytics scripts, no ad tracking scripts + no ad cookies. the site doesn't set any cookies of its own.";
-export const SERVER_COUNTING_LINE = "i count page views + form use on the server, with no cookies + no personal data.";
+export const NO_SCRIPTS_LINE = "No analytics scripts, no ad tracking scripts and no ad cookies. The site doesn't set any cookies of its own.";
+export const SERVER_COUNTING_LINE = "I count page views and form use on the server, with no cookies and no personal data.";
 
 interface PrivacySection {
   readonly title: string;
   readonly body: ReactNode;
 }
 
-const EMAIL_LINK = (
-  <a className="link-underline text-ink" href={`mailto:${CONTACT_EMAIL}`}>
-    {CONTACT_EMAIL}
-  </a>
-);
+const EMAIL_LINK = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   {
-    title: "what the form collects",
+    title: "What the form collects",
     body: (
       <>
-        your name, your email, your website if you add it + your note. i also keep which page you sent it from, any utm tags in the link you came in on, and the
+        Your name, your email, your website if you add it and your note. I also keep which page you sent it from, any utm tags in the link you came in on, and the
         time you sent it.
       </>
     ),
   },
   {
-    title: "where it goes",
-    body: <>it's stored on cloudflare, which runs this site, and emailed to me. i use it to email you about the workshop + reply to you. i don't sell it.</>,
+    title: "Where it goes",
+    body: <>It's stored on Cloudflare, which runs this site, and emailed to me. I use it to email you about the workshop and reply to you. I don't sell it.</>,
   },
   {
-    title: "booking a call",
+    title: "Booking a call",
     body: (
       <>
-        the free call is booked on {CALL_BOOKING_HOST}, a calendar tool i use, not on this site. what you type there (your name, your email + your answers) goes to
-        that tool + onto my google calendar, so i can send you the invite.
+        The free call is booked on {CALL_BOOKING_HOST}, a calendar tool I use, not on this site. What you type there (your name, your email and your answers) goes
+        to that tool and onto my Google calendar, so I can send you the invite.
       </>
     ),
   },
   {
-    title: "google ads",
+    title: "Google Ads",
     body: (
       <>
-        if you got here by clicking one of my google ads, google adds a click id to the link. i keep that id + roughly when you clicked. i may report it back to
-        google ads so i can see which ads lead to real requests. i don't send your name, email or note to google.
+        If you got here by clicking one of my Google ads, Google adds a click id to the link. I keep that id and roughly when you clicked. I may report it back to
+        Google Ads so I can see which ads lead to real requests. I don't send your name, email or note to Google.
       </>
     ),
   },
   {
-    title: "no tracking scripts",
+    title: "No tracking scripts",
     body: (
       <>
         {NO_SCRIPTS_LINE} {SERVER_COUNTING_LINE}
@@ -64,35 +61,35 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     ),
   },
   {
-    title: "bot checks",
+    title: "Bot checks",
     body: (
       <>
-        the form uses cloudflare turnstile to check you're a person and not a bot. it's the only script on the site, and it only loads on the form page (the workshop).
+        The form uses Cloudflare Turnstile to check you're a person and not a bot. It's the only script on the site, and it only loads on the form page (the
+        workshop).
       </>
     ),
   },
   {
-    title: "getting it deleted",
-    body: <>want to see what i have, or want it deleted? email me at {EMAIL_LINK} and i'll take care of it.</>,
+    title: "Getting it deleted",
+    body: <>Want to see what I have, or want it deleted? Email me at {EMAIL_LINK} and I'll take care of it.</>,
   },
 ];
 
 function PrivacyPage(): ReactElement {
   return (
-    <main className={PAGE}>
+    <GridFrame current={null}>
       <JsonLd data={pageGraph(breadcrumbLd([{ name: PRIVACY_TITLE, route: PRIVACY_ROUTE }]))} />
-      <Eyebrow>{PRIVACY_TITLE}</Eyebrow>
-      <h1 className={`${HEADING} mt-8`}>{PRIVACY_TITLE}</h1>
-      <p className={`${LEDE} mt-8`}>{PRIVACY_LEDE}</p>
-      <dl className="mt-16 m-0 max-w-[44rem] border-b border-line">
+      <main>
+        <LeadRow name={PRIVACY_PAGE_NAME} note={SITE_HOST}>
+          <p className="sheet-lede">{PRIVACY_LEDE}</p>
+        </LeadRow>
         {PRIVACY_SECTIONS.map((section) => (
-          <div className="grid gap-2 md:gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] border-t border-line py-6" key={section.title}>
-            <dt className="m-0 text-[1.1rem] font-medium">{section.title}</dt>
-            <dd className="m-0 text-muted leading-relaxed">{section.body}</dd>
-          </div>
+          <Row key={section.title} label={section.title}>
+            <p>{section.body}</p>
+          </Row>
         ))}
-      </dl>
-    </main>
+      </main>
+    </GridFrame>
   );
 }
 

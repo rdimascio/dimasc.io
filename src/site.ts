@@ -25,7 +25,9 @@ export function canonicalUrl(route: string): string {
 
 export const WORKSHOP_ROUTE = "/workshop";
 export const CHECK_SENT_ROUTE = "/check/sent";
-export const GRID_ROUTES = ["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE] as const;
+export const ARTICLES_ROUTE = "/articles";
+export const GRID_ROUTES = ["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE] as const;
+export const GRID_FONT_PATHS = [...GRID_ROUTES, ARTICLES_ROUTE, `${ARTICLES_ROUTE}/*`] as const;
 export const HOME_TOWN = "Anaheim Hills";
 export const HOME_STATE = "California";
 export const HOME_PLACE = `${HOME_TOWN}, ${HOME_STATE}`;
@@ -102,7 +104,7 @@ export const HEADERS_FILE = [
   `  Strict-Transport-Security: max-age=${ONE_YEAR_SECONDS}; includeSubDomains`,
   "  X-Content-Type-Options: nosniff",
   ...STUDIO_FONTS.map(fontPreload),
-  ...GRID_ROUTES.flatMap((route) => [route, "  ! Link", ...GRID_FONTS.map(fontPreload)]),
+  ...GRID_FONT_PATHS.flatMap((path) => [path, "  ! Link", ...GRID_FONTS.map(fontPreload)]),
   ...IMMUTABLE_PATHS.flatMap((path) => [path, `  Cache-Control: public, max-age=${ONE_YEAR_SECONDS}, immutable`]),
   ...[`${SHOP_ROUTE_PREFIX}/*`, `/${SHOP_ASSET_DIR}/*`].flatMap((path) => [path, `  ${SHOP_ROBOTS_HEADER}`]),
   "",
