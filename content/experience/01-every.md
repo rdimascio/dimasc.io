@@ -1,9 +1,9 @@
 ---
-company: "every"
+company: "Every"
 url: "https://every.io"
-description: "every makes an all-in-one finance + hr back office for startup founders."
-role: "senior software engineer"
-period: "since jan 2025"
+description: "Every makes an all-in-one finance and HR back office for startup founders."
+role: "Senior software engineer"
+period: "Since Jan 2025"
 current: true
 order: 1
 ---

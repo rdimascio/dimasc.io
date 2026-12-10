@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: "Geist";
-        src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+        font-family: "Hanken Grotesk";
+        src: url("../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
         font-weight: 100 900;
       }
       @font-face {
-        font-family: "Instrument Serif";
-        font-style: italic;
-        src: url("../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2") format("woff2");
+        font-family: "DM Mono";
+        src: url("../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
       }
       :root {
-        --bg: #0f0e0c;
-        --ink: #f3f0ea;
-        --muted: #a29c92;
-        --accent: #ff5a1f;
+        --bg: #f4f3f0;
+        --ink: #151515;
+        --label: #3f3f3a;
+        --rule: #c9c9c3;
       }
       * {
         box-sizing: border-box;
@@ -29,68 +29,75 @@
         height: 630px;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Geist", sans-serif;
+        font-family: "Hanken Grotesk", sans-serif;
         overflow: hidden;
       }
       .card {
         width: 1200px;
         height: 630px;
-        padding: 64px 72px;
+        padding: 0 56px;
+        display: grid;
+        grid-template-rows: 88px 1fr;
+      }
+      .bar {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--rule);
+      }
+      .note {
+        margin: 0;
+        font-family: "DM Mono", monospace;
+        font-size: 24px;
+        letter-spacing: 0.01em;
+        color: var(--label);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 460px 1fr;
+      }
+      .label {
+        padding-top: 64px;
       }
       h1 {
         margin: 0;
-        font-weight: 500;
-        font-size: 176px;
-        line-height: 0.88;
-        letter-spacing: -0.055em;
+        font-weight: 600;
+        font-size: 100px;
+        line-height: 0.94;
+        letter-spacing: -0.035em;
       }
-      .period {
-        color: var(--accent);
-      }
-      .eyebrow {
-        position: absolute;
-        top: 64px;
-        right: 72px;
-        margin: 0;
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
-        font-size: 20px;
-        letter-spacing: 0.04em;
-        color: var(--muted);
-      }
-      .eyebrow::before {
-        content: "";
-        display: inline-block;
-        width: 10px;
-        height: 10px;
-        margin-right: 12px;
-        border-radius: 50%;
-        background: var(--accent);
+      .body {
+        padding: 70px 0 0 48px;
+        border-left: 2px solid var(--rule);
       }
       .lede {
-        margin: 48px 0 0;
-        font-size: 60px;
-        line-height: 1.04;
-        letter-spacing: -0.035em;
-        font-weight: 500;
+        margin: 0;
+        font-size: 50px;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
       }
-      .serif {
-        font-family: "Instrument Serif", serif;
-        font-style: italic;
-        font-weight: 400;
-        color: var(--muted);
-        font-size: 1.12em;
-        letter-spacing: -0.01em;
+      .body .note {
+        margin-top: 36px;
+        font-size: 24px;
+        white-space: nowrap;
       }
     </style>
   </head>
   <body>
     <main class="card">
-      <p class="eyebrow">for small business owners</p>
-      <h1>ryan<br />dimascio<span class="period">.</span></h1>
-      <p class="lede">run your own website <span class="serif">w/ ai.</span></p>
+      <div class="bar">
+        <p class="note">dimasc.io</p>
+        <p class="note">Anaheim Hills, California</p>
+      </div>
+      <div class="row">
+        <div class="label">
+          <h1>Ryan<br />DiMascio.</h1>
+        </div>
+        <div class="body">
+          <p class="lede">I help small business owners find what to improve and what to automate in their work.</p>
+          <p class="note">It starts with one free 30-minute call.</p>
+        </div>
+      </div>
     </main>
   </body>
 </html>

@@ -19,7 +19,7 @@ import {
   isCheckFormPage,
 } from "../src/check";
 import { EVENT_BLOBS, type EventPoint, type EventSink, SITE_EVENT } from "../src/measure";
-import { LIST_ANCHOR, listHref, PRIVACY_ROUTE, SITE_URL, WORKSHOP_ROUTE } from "../src/site";
+import { CALL_BOOKING_URL, CALL_ROUTE, LIST_ANCHOR, listHref, PRIVACY_ROUTE, SITE_URL, WORKSHOP_ROUTE } from "../src/site";
 import { NO_SCRIPTS_LINE, SERVER_COUNTING_LINE } from "../src/ui/privacy";
 import { formatReport, readConfig, sourcesSql, summarize, TOKEN_ENV } from "../scripts/weekly-report.mjs";
 
@@ -131,9 +131,13 @@ describe("attribution carry-through", () => {
       expect(url.searchParams.get("other")).toBeNull();
       expect(Date.parse(url.searchParams.get(CHECK_FIELD.clickedAt) ?? "")).not.toBeNaN();
     }
-    expect(hrefs.some((href) => href.endsWith(`#${LIST_ANCHOR}`))).toBe(true);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("etag")).toBeNull();
+
+    const workshop = formHrefs(await (await visit(`${WORKSHOP_ROUTE}?gclid=${GCLID}&utm_source=gbp`)).text());
+    const listLinks = workshop.filter((href) => href.endsWith(`#${LIST_ANCHOR}`));
+    expect(listLinks.length).toBeGreaterThan(0);
+    for (const href of listLinks) expect(new URL(href, SITE_URL).searchParams.get("gclid")).toBe(GCLID);
   });
 
   it("drops invalid click ids + unsafe utm characters, and leaves a page w/o params untouched + cacheable", async () => {
@@ -150,7 +154,9 @@ describe("attribution carry-through", () => {
 
     const plain = await visit("/");
     expect(plain.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
-    expect(formHrefs(await plain.text())).toContain(listHref());
+    expect(new Set(formHrefs(await plain.text()))).toEqual(new Set([WORKSHOP_ROUTE]));
+    expect(formHrefs(await (await visit(WORKSHOP_ROUTE)).text())).toContain(listHref());
+    expect(formHrefs(await (await visit("/about")).text())).toContain(WORKSHOP_ROUTE);
     expect(carriedQuery(new URL(`${SITE_URL}/?gclid=a%20b&x=1`))).toBe("");
   });
 
@@ -237,7 +243,7 @@ describe("privacy + scripts", () => {
   it("says the site has no analytics scripts and counts page views + form use on the server", async () => {
     const html = await (await visit(PRIVACY_ROUTE)).text();
     const decoded = html.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
-    expect(decoded).toContain("no analytics scripts");
+    expect(decoded.toLowerCase()).toContain("no analytics scripts");
     expect(decoded).toContain(NO_SCRIPTS_LINE);
     expect(decoded).toContain(SERVER_COUNTING_LINE);
     expect(decoded).not.toMatch(/no analytics,/);
@@ -254,6 +260,49 @@ describe("privacy + scripts", () => {
   });
 });
 
+describe("booking link clicks", () => {
+  it("counts one call_click w/ the landing page's utm tags + click id flag, then sends the visitor to the booking page", async () => {
+    const sink = recordingSink();
+    const referer = `${SITE_URL}/?utm_source=gbp&utm_medium=organic&gclid=${GCLID}`;
+    const response = await visit(CALL_ROUTE, sink, { referer });
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(CALL_BOOKING_URL);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(sink.points).toHaveLength(1);
+    const blobs = Object.fromEntries(EVENT_BLOBS.map((name, index) => [name, sink.points[0]?.blobs[index]]));
+    expect(blobs).toEqual({
+      event: SITE_EVENT.callClick,
+      path: CALL_ROUTE,
+      referrer_host: "self",
+      utm_source: "gbp",
+      utm_medium: "organic",
+      utm_campaign: "",
+      has_gclid: "1",
+    });
+    expect(JSON.stringify(sink.points)).not.toContain(GCLID);
+  });
+
+  it("still redirects w/ a trailing slash, a bot, no sink or a broken sink, and counts no bot click", async () => {
+    const sink = recordingSink();
+    const bot = await visit(CALL_ROUTE, sink, { "user-agent": "Googlebot/2.1" });
+    expect(bot.headers.get("location")).toBe(CALL_BOOKING_URL);
+    expect(sink.points).toHaveLength(0);
+    for (const response of [await visit(`${CALL_ROUTE}/`, sink), await visit(CALL_ROUTE), await visit(CALL_ROUTE, brokenSink)]) {
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(CALL_BOOKING_URL);
+    }
+    expect(sink.points).toHaveLength(1);
+  });
+
+  it("points every booking link on the home + about pages at the counted route", async () => {
+    for (const path of ["/", "/about"]) {
+      const html = await (await visit(path)).text();
+      expect({ path, counted: html.includes(`href="${CALL_ROUTE}"`), direct: html.includes(`href="${CALL_BOOKING_URL}"`) }).toEqual({ path, counted: true, direct: false });
+    }
+  });
+});
+
 describe("weekly report", () => {
   it("sums the events + ranks sources, ignoring same-site page views", () => {
     const current = summarize(
@@ -262,6 +311,7 @@ describe("weekly report", () => {
         { event: "form_view", n: "9" },
         { event: "form_submit", n: "3" },
         { event: "stored", n: "2" },
+        { event: "call_click", n: "4" },
       ],
       [
         { utm_source: "gbp", referrer_host: "www.google.com", n: "10" },
@@ -269,9 +319,10 @@ describe("weekly report", () => {
         { utm_source: "", referrer_host: "", n: "5" },
       ],
     );
-    expect(current).toMatchObject({ visits: 27, formViews: 9, submits: 3, leads: 2 });
+    expect(current).toMatchObject({ visits: 27, formViews: 9, submits: 3, leads: 2, callClicks: 4 });
     const prior = summarize([{ event: "stored", n: 1 }], []);
     const report = formatReport(current, prior);
+    expect(report).toMatch(/call clicks\s+4\s+\(prior 0, \+4\)/);
     expect(report).toContain("www.google.com");
     expect(report).toContain("(direct)");
     expect(report).toMatch(/leads\s+2\s+\(prior 1, \+1\)/);

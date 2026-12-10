@@ -1,8 +1,7 @@
 ---
-company: "lender homepage"
-description: "built landing pages that work on any screen + a component library for a website builder used by 3,000+ customers, and handled client hosting, security certificates, domains and email."
-role: "frontend developer"
-period: "nov 2017 – oct 2018"
-compact: true
+company: "Lender Homepage"
+description: "Built landing pages that work on any screen and a component library for a website builder used by 3,000+ customers, and handled client hosting, security certificates, domains and email."
+role: "Frontend developer"
+period: "Nov 2017 – Oct 2018"
 order: 5
 ---

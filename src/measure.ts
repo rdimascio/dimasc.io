@@ -9,8 +9,7 @@ export const SITE_EVENT = {
   turnstileFail: "turnstile_fail",
   stored: "stored",
   emailed: "emailed",
-  kitClick: "kit_click",
-  teardownClick: "teardown_click",
+  callClick: "call_click",
 } as const;
 export type SiteEvent = (typeof SITE_EVENT)[keyof typeof SITE_EVENT];
 
@@ -88,6 +87,15 @@ export function formContext(request: Request, posted: URLSearchParams): EventCon
   };
 }
 
+export function clickContext(request: Request): EventContext {
+  const refererQuery = refererSearch(request);
+  return {
+    ...pageContext(request),
+    ...utmFrom(refererQuery),
+    hasGclid: hasClickId(clickIdsFromQuery(new URLSearchParams(refererQuery))),
+  };
+}
+
 function refererSearch(request: Request): string {
   const referer = request.headers.get("referer");
   if (referer === null) return "";
@@ -96,15 +104,6 @@ function refererSearch(request: Request): string {
   } catch {
     return "";
   }
-}
-
-export function clickContext(request: Request): EventContext {
-  const landingQuery = refererSearch(request);
-  return {
-    ...pageContext(request),
-    ...utmFrom(landingQuery),
-    hasGclid: hasClickId(clickIdsFromQuery(new URLSearchParams(landingQuery))),
-  };
 }
 
 export function isBot(request: Request): boolean {
@@ -139,6 +138,19 @@ export function recordEvent(env: EventEnv, event: SiteEvent, context: () => Even
 export function isCountedPageView(request: Request, response: Response): boolean {
   const isHtml = (response.headers.get("content-type") ?? "").includes("text/html");
   return request.method === "GET" && response.status === 200 && isHtml && !isBot(request);
+}
+
+export function isCountedClick(request: Request): boolean {
+  return request.method === "GET" && !isBot(request);
+}
+
+export function recordCallClick(env: EventEnv, request: Request): void {
+  try {
+    if (!isCountedClick(request)) return;
+  } catch {
+    return;
+  }
+  recordEvent(env, SITE_EVENT.callClick, () => clickContext(request));
 }
 
 export function recordPageView(env: EventEnv, request: Request, response: Response, isFormPage: boolean): void {

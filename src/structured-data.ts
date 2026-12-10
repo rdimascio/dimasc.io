@@ -1,6 +1,9 @@
 import type { Article, FaqItem, Plan } from "./content";
 import {
   ABOUT_ROUTE,
+  CALL_BOOKING_URL,
+  CALL_MINUTES,
+  CALL_PLACE,
   canonicalUrl,
   CONTACT_EMAIL,
   GITHUB_URL,
@@ -15,14 +18,17 @@ export type JsonLd = Readonly<Record<string, unknown>>;
 
 const SCHEMA_CONTEXT = "https://schema.org";
 const LANGUAGE = "en-US";
-const HOME_CRUMB = { name: "home", route: "/" } as const;
+const HOME_CRUMB = { name: "Home", route: "/" } as const;
 
 export const BUSINESS_ID = `${SITE_URL}/#business`;
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
-const BUSINESS_DESCRIPTION = `A live workshop that teaches small business owners in ${SERVICE_AREA_LABEL} to build, launch and update their own website with ChatGPT, Claude or Gemini. Plus free articles and videos.`;
+const BUSINESS_DESCRIPTION = `Help for small business owners in ${SERVICE_AREA_LABEL}: a free ${CALL_MINUTES}-minute call to find what to improve and what to automate in their work, and a live workshop that teaches owners to build, launch and update their own website with ChatGPT, Claude or Gemini.`;
+const CALL_OFFER_NAME = "Free workflow call";
+const CALL_OFFER_DESCRIPTION = `A free ${CALL_MINUTES}-minute 1:1 call on ${CALL_PLACE}. The owner walks through how their work gets done today and hears what to improve and what to automate.`;
+const FREE_PRICE = "0";
 const JOB_TITLE = "Chief agent orchestrator";
 
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
@@ -68,6 +74,18 @@ function offerLd(plan: Plan): JsonLd {
   };
 }
 
+function callOfferLd(): JsonLd {
+  return {
+    "@type": "Offer",
+    name: CALL_OFFER_NAME,
+    description: CALL_OFFER_DESCRIPTION,
+    price: FREE_PRICE,
+    priceCurrency: CURRENCY,
+    url: CALL_BOOKING_URL,
+    itemOffered: { "@type": "Service", name: CALL_OFFER_NAME, provider: ref(BUSINESS_ID) },
+  };
+}
+
 export function businessLd(plans: readonly Plan[]): JsonLd {
   return {
     "@type": "ProfessionalService",
@@ -80,7 +98,7 @@ export function businessLd(plans: readonly Plan[]): JsonLd {
     description: BUSINESS_DESCRIPTION,
     areaServed: areaServed(),
     founder: ref(PERSON_ID),
-    makesOffer: plans.map(offerLd),
+    makesOffer: [callOfferLd(), ...plans.map(offerLd)],
   };
 }
 
@@ -162,8 +180,8 @@ export function articleLd(article: Article): JsonLd {
   };
 }
 
-export function homeGraph(plans: readonly Plan[], faq: readonly FaqItem[]): JsonLd {
-  return { "@context": SCHEMA_CONTEXT, "@graph": [businessLd(plans), personLd(), websiteLd(), faqLd(faq)] };
+export function homeGraph(plans: readonly Plan[]): JsonLd {
+  return { "@context": SCHEMA_CONTEXT, "@graph": [businessLd(plans), personLd(), websiteLd()] };
 }
 
 export function pageGraph(...nodes: readonly JsonLd[]): JsonLd {

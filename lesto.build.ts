@@ -7,11 +7,11 @@ import { defineStaticSite } from "@lesto/sites";
 import { SITE_URL } from "./src/app";
 import { HEADERS_FILE, OG_IMAGES } from "./src/site";
 import { outputPathFor, PERSONAL_PAGES, personalPageHtml } from "./src/personal";
-import { loadAllCaseStudies, loadArticles } from "./src/content";
+import { loadArticles } from "./src/content";
 import { articlesFeed, FEED_ROUTE } from "./src/feed";
 import { SIGNATURE_INITIAL } from "./src/signature";
 import { sitemapRoutes } from "./src/sitemap";
-import { STATIC_ASSET_DIRS } from "./src/work";
+import { STATIC_ASSET_DIRS } from "./src/media";
 import { inlineStylesheetInSite } from "./src/inline-css";
 
 const FAVICON_SIZE = 64;
@@ -31,10 +31,12 @@ const FONT_FILES = [
   { from: "node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", to: "fonts/GeistMono-Variable.woff2" },
   { from: "node_modules/geist/LICENSE.txt", to: "fonts/LICENSE.txt" },
   {
-    from: "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
-    to: "fonts/InstrumentSerif-Italic.woff2",
+    from: "node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
+    to: "fonts/HankenGrotesk-Variable.woff2",
   },
-  { from: "node_modules/@fontsource/instrument-serif/LICENSE", to: "fonts/InstrumentSerif-LICENSE.txt" },
+  { from: "node_modules/@fontsource-variable/hanken-grotesk/LICENSE", to: "fonts/HankenGrotesk-LICENSE.txt" },
+  { from: "node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2", to: "fonts/DMMono-Regular.woff2" },
+  { from: "node_modules/@fontsource/dm-mono/LICENSE", to: "fonts/DMMono-LICENSE.txt" },
 ] as const;
 
 async function bundle(entry: string): Promise<string> {
@@ -55,8 +57,8 @@ const onBuilt: BuildHook = async ({ outDir, sites }) => {
   const site = sites.find((candidate) => candidate.name === "www");
   if (site === undefined) return;
 
-  const [studies, publishedArticles] = await Promise.all([loadAllCaseStudies(), loadArticles(false)]);
-  const indexable = new Set(sitemapRoutes(studies, publishedArticles));
+  const publishedArticles = await loadArticles(false);
+  const indexable = new Set(sitemapRoutes(publishedArticles));
 
   await defineStaticSite({
     siteUrl: SITE_URL,

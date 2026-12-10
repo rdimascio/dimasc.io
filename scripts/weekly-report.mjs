@@ -13,6 +13,7 @@ export const COUNTED_EVENTS = {
   formViews: "form_view",
   submits: "form_submit",
   leads: "stored",
+  callClicks: "call_click",
 };
 
 const API_ROOT = "https://api.cloudflare.com/client/v4/accounts";
@@ -49,6 +50,7 @@ export function summarize(eventRows, sourceRows) {
     formViews: count(COUNTED_EVENTS.formViews),
     submits: count(COUNTED_EVENTS.submits),
     leads: count(COUNTED_EVENTS.leads),
+    callClicks: count(COUNTED_EVENTS.callClicks),
     sources,
   };
 }
@@ -68,6 +70,7 @@ export function formatReport(current, prior) {
     line("form views", "formViews"),
     line("submits", "submits"),
     line("leads", "leads"),
+    line("call clicks", "callClicks"),
     "top sources",
     ...sourceLines,
     "",
