@@ -1,8 +1,14 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { HOME_PLACE, PRIVACY_ROUTE, SITE_HOST, SITE_NAME_PROPER, WORKSHOP_ROUTE } from "../site";
+import { ABOUT_ROUTE, HOME_PLACE, PRIVACY_ROUTE, SITE_HOST, SITE_NAME_PROPER, WORKSHOP_ROUTE } from "../site";
 
+export const ABOUT_LINK_LABEL = "About";
 export const PRIVACY_LINK_LABEL = "Privacy";
+
+const FOOT_LINKS = [
+  { label: ABOUT_LINK_LABEL, href: ABOUT_ROUTE },
+  { label: PRIVACY_LINK_LABEL, href: PRIVACY_ROUTE },
+] as const;
 export const HOME_LINK_LABEL = "Home";
 export const WORKSHOP_NAV_LABEL = "Workshop";
 
@@ -29,9 +35,13 @@ export function GridFrame({ current, children }: { current: GridPage; children: 
       {children}
       <footer className="sheet-foot sheet-note">
         <p>{`${SITE_NAME_PROPER}, ${HOME_PLACE}`}</p>
-        <p>
-          <a href={PRIVACY_ROUTE}>{PRIVACY_LINK_LABEL}</a>
-        </p>
+        <nav aria-label="Site" className="sheet-foot-links">
+          {FOOT_LINKS.map((link) => (
+            <a href={link.href} key={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </footer>
     </div>
   );

@@ -3,45 +3,47 @@ import type { ReactElement } from "react";
 import { ARTICLES_ROUTE, type Article } from "../content";
 import { CONTACT_EMAIL } from "../site";
 import { articleLd, breadcrumbLd, pageGraph } from "../structured-data";
+import { GridFrame, LeadRow, Row } from "./grid";
 import { JsonLd } from "./json-ld";
-import { Eyebrow, HEADING, LEDE, PAGE } from "./layout";
-import { Signature } from "./signature";
 
 const ARTICLES_CRUMB = { name: "articles", route: ARTICLES_ROUTE } as const;
 
-export const ARTICLES_LEDE = "notes on websites, tools + running a small business online.";
+export const ARTICLES_TITLE = "Articles";
+export const ARTICLES_PAGE_NAME = [`${ARTICLES_TITLE}.`] as const;
+export const ARTICLES_NOTE = "Free lessons";
+export const ARTICLES_LEDE = "Notes on websites, tools and running a small business online.";
+export const ARTICLES_LIST_LABEL = "All articles";
+export const ARTICLES_BACK_LABEL = "← Articles";
+export const ARTICLE_BODY_LABEL = "The lesson";
+export const ARTICLE_QUESTIONS_LABEL = "Questions";
+export const ARTICLE_QUESTIONS_LINE = "Questions, or want help with this?";
+export const ARTICLE_EMAIL_LABEL = "Email me";
 
 export function formatArticleDate(isoDate: string): string {
-  return new Date(`${isoDate}T00:00:00Z`)
-    .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
-    .toLowerCase();
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 function ArticleMeta({ article }: { article: Article }): ReactElement {
   return (
-    <span className="font-mono text-[0.78rem] tracking-[0.04em] text-muted">
+    <p className="sheet-note">
       <time dateTime={article.published}>{formatArticleDate(article.published)}</time> · {article.minutes} min read
       {article.draft ? " · draft" : ""}
-    </span>
+    </p>
   );
 }
 
 export function ArticleList({ articles }: { articles: readonly Article[] }): ReactElement {
   return (
-    <ol className="m-0 p-0 list-none border-b border-line">
+    <ol className="sheet-list">
       {articles.map((article) => (
-        <li className="reveal" key={article.slug}>
-          <a className="group grid gap-2 md:gap-8 md:grid-cols-12 border-t border-line py-8" href={article.route}>
-            <span className="md:col-span-3 pt-1">
-              <ArticleMeta article={article} />
-            </span>
-            <span className="md:col-span-9 flex flex-col gap-2">
-              <span className="text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.1] tracking-[-0.03em] font-medium group-hover:underline underline-offset-4 decoration-1">
-                {article.title}
-              </span>
-              <span className="text-muted leading-relaxed max-w-[40rem]">{article.summary}</span>
-            </span>
-          </a>
+        <li key={article.slug}>
+          <ArticleMeta article={article} />
+          <div>
+            <a className="sheet-go" href={article.route}>
+              {article.title}
+            </a>
+            <p className="sheet-soft">{article.summary}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -50,46 +52,49 @@ export function ArticleList({ articles }: { articles: readonly Article[] }): Rea
 
 function ArticlesIndex({ articles }: { articles: readonly Article[] }): ReactElement {
   return (
-    <main className={`${PAGE} pb-28`}>
+    <GridFrame current={null}>
       <JsonLd data={pageGraph(breadcrumbLd([ARTICLES_CRUMB]))} />
-      <Eyebrow>articles · {String(articles.length).padStart(2, "0")}</Eyebrow>
-      <h1 className={`${HEADING} mt-8`}>articles</h1>
-      <p className={`${LEDE} mt-8 mb-16`}>{ARTICLES_LEDE}</p>
-      <ArticleList articles={articles} />
-    </main>
+      <main>
+        <LeadRow name={ARTICLES_PAGE_NAME} note={ARTICLES_NOTE}>
+          <p className="sheet-lede">{ARTICLES_LEDE}</p>
+        </LeadRow>
+        <Row label={ARTICLES_LIST_LABEL}>
+          <ArticleList articles={articles} />
+        </Row>
+      </main>
+    </GridFrame>
   );
 }
 
 function ArticlePage({ article }: { article: Article }): ReactElement {
   return (
-    <main className={`${PAGE} pb-28`}>
+    <GridFrame current={null}>
       <JsonLd data={pageGraph(articleLd(article), breadcrumbLd([ARTICLES_CRUMB, { name: article.title, route: article.route }]))} />
-      <a className="inline-block py-2 font-mono text-[0.78rem] tracking-[0.04em] text-muted hover:text-ink" href={ARTICLES_ROUTE}>
-        ← articles
-      </a>
-      <article className="mt-8">
-        <header className="max-w-[52rem]">
-          <ArticleMeta article={article} />
-          <h1 className={`${HEADING} mt-6 max-w-[20ch] text-[clamp(2.4rem,6vw,5.2rem)]`}>{article.title}</h1>
-          <p className={`${LEDE} mt-8`}>{article.summary}</p>
-        </header>
-        <div className="mt-16 md:ml-[calc(33.333%+0.5rem)] max-w-[42rem]">
-          <div className="prose prose-article" dangerouslySetInnerHTML={{ __html: article.html }} />
-          <footer className="mt-16 border-t border-line pt-8 flex flex-wrap items-end justify-between gap-6">
-            <div className="text-ink">
-              <Signature className="w-[140px]" />
-            </div>
-            <p className="m-0 text-muted max-w-[22rem]">
-              questions or want help w/ this?{" "}
-              <a className="link-underline text-ink" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(article.title)}`}>
-                email me
+      <main>
+        <article>
+          <header className="sheet-row sheet-row-lead">
+            <div className="sheet-label sheet-label-meta">
+              <a className="sheet-go" href={ARTICLES_ROUTE}>
+                {ARTICLES_BACK_LABEL}
               </a>
-              .
+              <ArticleMeta article={article} />
+            </div>
+            <div className="sheet-body">
+              <h1 className="sheet-title">{article.title}</h1>
+              <p className="sheet-lede">{article.summary}</p>
+            </div>
+          </header>
+          <Row label={ARTICLE_BODY_LABEL}>
+            <div className="sheet-prose sheet-article" dangerouslySetInnerHTML={{ __html: article.html }} />
+          </Row>
+          <Row label={ARTICLE_QUESTIONS_LABEL}>
+            <p>
+              {ARTICLE_QUESTIONS_LINE} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(article.title)}`}>{ARTICLE_EMAIL_LABEL}</a>.
             </p>
-          </footer>
-        </div>
-      </article>
-    </main>
+          </Row>
+        </article>
+      </main>
+    </GridFrame>
   );
 }
 

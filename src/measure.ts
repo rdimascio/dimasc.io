@@ -9,8 +9,6 @@ export const SITE_EVENT = {
   turnstileFail: "turnstile_fail",
   stored: "stored",
   emailed: "emailed",
-  kitClick: "kit_click",
-  teardownClick: "teardown_click",
 } as const;
 export type SiteEvent = (typeof SITE_EVENT)[keyof typeof SITE_EVENT];
 
@@ -96,15 +94,6 @@ function refererSearch(request: Request): string {
   } catch {
     return "";
   }
-}
-
-export function clickContext(request: Request): EventContext {
-  const landingQuery = refererSearch(request);
-  return {
-    ...pageContext(request),
-    ...utmFrom(landingQuery),
-    hasGclid: hasClickId(clickIdsFromQuery(new URLSearchParams(landingQuery))),
-  };
 }
 
 export function isBot(request: Request): boolean {

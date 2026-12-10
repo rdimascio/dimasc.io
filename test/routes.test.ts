@@ -34,23 +34,11 @@ import { LIST_NEXT_STEPS, LIST_NEXT_TITLE, LIST_SENT_HEADLINE, LIST_SENT_TITLE }
 import { NOINDEX_ROUTES, siteRoutes, sitemapRoutes } from "../src/sitemap";
 import { BUSINESS_ID, htmlToText, PERSON_ID } from "../src/structured-data";
 import { JSON_LD_TYPE } from "../src/ui/json-ld";
-import {
-  ARTICLES_ROUTE,
-  loadAllArticles,
-  loadAllCaseStudies,
-  loadArticles,
-  loadCaseStudies,
-  loadExperience,
-  loadFaq,
-  loadPlans,
-  loadProcess,
-  OPEN_QUESTION_MARKER,
-  assertNoOpenQuestions,
-  type CaseStudy,
-} from "../src/content";
+import { ARTICLES_ROUTE, loadAllArticles, loadArticles, loadExperience, loadFaq, loadPlans, loadProcess } from "../src/content";
 import {
   ABOUT_ROUTE,
-  callHref,
+  CALL_BOOKING_HOST,
+  CALL_BOOKING_URL,
   CONTACT_EMAIL,
   GRID_FONTS,
   GRID_ROUTES,
@@ -84,22 +72,9 @@ import { FAQ_ANCHOR, OFFER_ANCHOR, WORKSHOP_IS_NOT } from "../src/ui/workshop";
 import { articleRoutes, articlesFeed, FEED_ROUTE } from "../src/feed";
 import { SIGNATURE } from "../src/signature";
 import { SKILLS } from "../src/ui/experience";
-import { REQUEST_LINE } from "../src/ui/work";
 import { outputPathFor, PERSONAL_PAGES, personalPageHtml } from "../src/personal";
-import {
-  DEMO_SOURCE_DIR,
-  demoSrc,
-  projectName,
-  requestAnchor,
-  requestMailto,
-  SCREENSHOT_SOURCE_DIR,
-  screenshotSrc,
-  WORK_REQUEST_ROUTE,
-  WORK_ROUTE,
-  workRoutes,
-} from "../src/work";
+import { DEMO_SOURCE_DIR, demoSrc } from "../src/media";
 
-const CASE_STUDY_SLUGS = ["stanford-ecorner", "blackstone", "holt-international"];
 const EMPLOYER_SALES_TERMS = ["serhant", "flagg", "umansky", "30k+", "10 million", "87%", "60%", "y combinator", "engineer at every"];
 const EMPLOYER_LOGO_SLUGS = ["serhant", "luxury-presence", "every"];
 const MAX_SCREENSHOT_BYTES = 300 * 1024;
@@ -137,7 +112,7 @@ function leadClaimsOnFrontEndOnlyClients(copy: string): string[] {
 }
 
 const JSON_LD_BLOCK = new RegExp(`<script type="${RegExp.escape(JSON_LD_TYPE)}">([\\s\\S]*?)</script>`, "g");
-const STUDIO_ROUTES = ["/", WORKSHOP_ROUTE, ABOUT_ROUTE, WORK_ROUTE, WORK_REQUEST_ROUTE, PRIVACY_ROUTE, CHECK_SENT_ROUTE] as const;
+const STUDIO_ROUTES = ["/", WORKSHOP_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE, CHECK_SENT_ROUTE] as const;
 const MAX_TITLE_LENGTH = 65;
 const MAX_DESCRIPTION_LENGTH = 155;
 
@@ -181,22 +156,6 @@ function luxuryPresenceRoles(experience: Awaited<ReturnType<typeof loadExperienc
   return experience.find((item) => item.company === "luxury presence")?.roles ?? [];
 }
 
-function caseStudyFixture(overrides: Pick<CaseStudy, "draft" | "html">): CaseStudy {
-  return {
-    route: "/work/fixture",
-    slug: "fixture",
-    title: "Fixture",
-    summary: "Fixture",
-    client: undefined,
-    industry: "Test",
-    year: 2026,
-    services: [],
-    stack: [],
-    order: 1,
-    ...overrides,
-  };
-}
-
 let app: App;
 
 const RENDER_ONLY = { secure: false } as const;
@@ -230,7 +189,7 @@ describe("site routes", () => {
     const html = decodeEntities(await text(await app.handle("GET", "/")));
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     const copy = htmlToText(main);
-    const callLink = `href="${callHref()}"`;
+    const callLink = `href="${CALL_BOOKING_URL}"`;
 
     expect(main).toMatch(/<h1[\s\S]*<\/h1>/);
     for (const line of [HOME_LEDE, HOME_CALL_STEPS, HOME_WHO, CALL_LINK_LABEL, WORKSHOP_LINK_LABEL]) expect(copy).toContain(line);
@@ -294,76 +253,6 @@ describe("site routes", () => {
     expect(html).not.toContain("undo a change on purpose");
   });
 
-  it("shows Work in the nav whenever a case study card exists", async () => {
-    const studies = await loadAllCaseStudies();
-    const about = await text(await app.handle("GET", ABOUT_ROUTE));
-    const nav = about.slice(about.indexOf('<nav aria-label="Main"'), about.indexOf("</nav>"));
-
-    expect((await app.handle("GET", WORK_ROUTE)).status).toBe(studies.length > 0 ? 200 : 404);
-    expect(nav.includes(`href="${WORK_ROUTE}"`)).toBe(studies.length > 0);
-  });
-
-  it("lists every case study on the work page as a card that links to the request page", async () => {
-    const studies = await loadAllCaseStudies();
-    const work = decodeEntities(await text(await app.handle("GET", WORK_ROUTE)));
-
-    expect(studies.map((study) => study.slug).toSorted()).toEqual(CASE_STUDY_SLUGS.toSorted());
-    expect(work).toContain("past work");
-    expect(work).toContain(REQUEST_LINE);
-    for (const study of studies) {
-      expect(work).toContain(projectName(study));
-      expect(work).toContain(`href="${requestAnchor(study)}"`);
-      expect(work).toContain(`src="${screenshotSrc(study, "desktop")}"`);
-      expect(work).not.toContain(`href="${study.route}"`);
-    }
-  });
-
-  it("offers a prefilled email for each case study on the request page", async () => {
-    const response = await app.handle("GET", WORK_REQUEST_ROUTE);
-    const html = decodeEntities(await text(response));
-
-    expect(response.status).toBe(200);
-    expect(html).toContain(REQUEST_LINE);
-    for (const study of await loadAllCaseStudies()) {
-      expect(html).toContain(`id="${study.slug}"`);
-      expect(html).toContain(requestMailto(study));
-      expect(requestMailto(study)).toStartWith(`mailto:${CONTACT_EMAIL}?subject=`);
-      expect(decodeURIComponent(requestMailto(study))).toContain(projectName(study));
-    }
-  });
-
-  it("keeps full case studies off the public site", async () => {
-    const publicApp = await createApp(await buildAppConfig({ previewDrafts: false }));
-    for (const study of await loadAllCaseStudies()) {
-      expect((await publicApp.handle("GET", study.route)).status).toBe(404);
-    }
-    expect((await publicApp.handle("GET", "/work/_template")).status).toBe(404);
-    expect(workRoutes(await loadAllCaseStudies(), false)).toEqual([WORK_ROUTE, WORK_REQUEST_ROUTE]);
-  });
-
-  it("renders every full case study in preview, marked noindex", async () => {
-    const preview = await createApp(await buildAppConfig({ previewDrafts: true }));
-    for (const study of await loadAllCaseStudies()) {
-      const response = await preview.handle("GET", study.route);
-      const html = decodeEntities(await text(response));
-      expect(response.status).toBe(200);
-      expect(html).toContain(study.title);
-      expect(html).toContain(screenshotSrc(study, "mobile"));
-      expect(html).toContain('content="noindex"');
-    }
-    expect((await preview.handle("GET", "/work/_template")).status).toBe(404);
-  });
-
-  it("ships a screenshot pair for every case study", async () => {
-    for (const study of await loadAllCaseStudies()) {
-      for (const view of ["desktop", "mobile"] as const) {
-        const file = Bun.file(`${SCREENSHOT_SOURCE_DIR}/${study.slug}-${view}.webp`);
-        expect(await file.exists()).toBe(true);
-        expect(file.size).toBeLessThan(MAX_SCREENSHOT_BYTES);
-      }
-    }
-  });
-
   it("shows the work history on the about page, with luxury presence as a plain resume entry", async () => {
     const experience = await loadExperience();
     expect(experience.map((item) => item.company)).toEqual(["every", "luxury presence", "10up", "channel bakers", "lender homepage"]);
@@ -378,7 +267,7 @@ describe("site routes", () => {
   });
 
   it("never sells an employer's customers, metrics or name as studio work", async () => {
-    const routes = sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles());
+    const routes = sitemapRoutes(await loadAllArticles());
     for (const route of routes) {
       const html = decodeEntities(await text(await app.handle("GET", route))).toLowerCase();
       for (const term of EMPLOYER_SALES_TERMS) expect(html.includes(term), `${route} contains "${term}"`).toBe(false);
@@ -411,7 +300,7 @@ describe("site routes", () => {
   });
 
   it("shows no client logos on any public page", async () => {
-    const routes = sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles());
+    const routes = sitemapRoutes(await loadAllArticles());
     for (const route of routes) {
       const html = await text(await app.handle("GET", route));
       expect({ route, logos: html.includes("/images/logos/") }).toEqual({ route, logos: false });
@@ -490,7 +379,7 @@ describe("site routes", () => {
   });
 
   it("names Stanford without the eCorner suffix on public pages", async () => {
-    for (const route of ["/", ABOUT_ROUTE, WORK_ROUTE, WORK_REQUEST_ROUTE]) {
+    for (const route of ["/", ABOUT_ROUTE]) {
       expect(await text(await app.handle("GET", route))).not.toContain("Stanford eCorner");
     }
   });
@@ -500,19 +389,6 @@ describe("site routes", () => {
     for (const skill of SKILLS) {
       expect(html).toContain(skill.group);
       for (const item of skill.items) expect(html).toContain(item);
-    }
-  });
-
-  it("rejects a published case study that still has an open question, and accepts a draft", () => {
-    const question = `<p>${OPEN_QUESTION_MARKER}: What shipped?</p>`;
-    expect(() => assertNoOpenQuestions(caseStudyFixture({ draft: false, html: question }))).toThrow(OPEN_QUESTION_MARKER);
-    expect(assertNoOpenQuestions(caseStudyFixture({ draft: true, html: question })).draft).toBe(true);
-    expect(assertNoOpenQuestions(caseStudyFixture({ draft: false, html: "<p>Done.</p>" })).draft).toBe(false);
-  });
-
-  it("keeps open questions out of published case studies", async () => {
-    for (const study of await loadCaseStudies()) {
-      expect(study.html).not.toContain(OPEN_QUESTION_MARKER);
     }
   });
 
@@ -625,7 +501,7 @@ describe("site routes", () => {
   });
 
   it("adds a breadcrumb trail on every indexable sub-page", async () => {
-    for (const route of [WORKSHOP_ROUTE, ABOUT_ROUTE, WORK_ROUTE]) {
+    for (const route of [WORKSHOP_ROUTE, ABOUT_ROUTE]) {
       const crumbs = ldNode(await text(await app.handle("GET", route)), "BreadcrumbList");
       const items = (crumbs?.itemListElement ?? []) as { position: number; item: string }[];
       expect(items.map((item) => item.position)).toEqual([1, 2]);
@@ -647,27 +523,25 @@ describe("site routes", () => {
     }
   });
 
-  it("keeps the work request page out of search and out of the sitemap", async () => {
-    const html = await text(await app.handle("GET", WORK_REQUEST_ROUTE));
-    expect(html).toContain('<meta name="robots" content="noindex, follow"');
-    const studies = await loadAllCaseStudies();
-    const routes = sitemapRoutes(studies, await loadAllArticles());
-    for (const route of NOINDEX_ROUTES) expect(routes).not.toContain(route);
-    expect(routes).toContain(WORK_ROUTE);
+  it("keeps the noindex pages out of search and out of the sitemap", async () => {
+    const routes = sitemapRoutes(await loadAllArticles());
+    for (const route of NOINDEX_ROUTES) {
+      expect(await text(await app.handle("GET", route))).toContain('<meta name="robots" content="noindex, follow"');
+      expect(routes).not.toContain(route);
+    }
+    expect(routes).toContain(ABOUT_ROUTE);
     for (const route of routes) {
       const page = await text(await app.handle("GET", route));
       expect(page).not.toContain('name="robots"');
     }
   });
 
-  it("never puts a draft or a full case study in the sitemap, even when previews are on", async () => {
-    const studies = await loadAllCaseStudies();
+  it("never puts a draft in the sitemap, even when previews are on", async () => {
     const all = await loadAllArticles();
-    const routes = sitemapRoutes(studies, all);
+    const routes = sitemapRoutes(all);
     for (const draft of all.filter((article) => article.draft)) expect(routes).not.toContain(draft.route);
-    for (const study of studies) expect(routes).not.toContain(study.route);
     if (all.every((article) => article.draft)) expect(routes).not.toContain(ARTICLES_ROUTE);
-    for (const route of routes) expect(siteRoutes(studies, all, true)).toContain(route);
+    for (const route of routes) expect(siteRoutes(all)).toContain(route);
 
     const preview = await createApp(await buildAppConfig({ previewDrafts: true }));
     const index = await text(await preview.handle("GET", ARTICLES_ROUTE));
@@ -691,7 +565,7 @@ describe("site routes", () => {
     expect(config).toMatch(/"run_worker_first":\s*true/);
   });
 
-  it("sends every retired service, area + process url to its workshop page w/ a 301, keeping the query", () => {
+  it("sends every retired service, area, process, work + agents url to its new page w/ a 301, keeping the query", () => {
     const expected: Record<string, string> = {
       "/services": WORKSHOP_ROUTE,
       "/services/fix-my-website": listHref(),
@@ -703,6 +577,15 @@ describe("site routes", () => {
       "/services/squarespace-wix-help": WORKSHOP_ROUTE,
       "/orange-county": "/",
       "/process": howHref(),
+      "/work": ABOUT_ROUTE,
+      "/work/request": ABOUT_ROUTE,
+      "/work/stanford-ecorner": ABOUT_ROUTE,
+      "/work/blackstone": ABOUT_ROUTE,
+      "/work/holt-international": ABOUT_ROUTE,
+      "/agents": "/",
+      "/agents/sent": "/",
+      "/agents/kit": "/",
+      "/agents/teardown": "/",
     };
     expect(RETIRED_ROUTES).toEqual(expected);
     for (const [from, to] of Object.entries(expected)) {
@@ -713,9 +596,10 @@ describe("site routes", () => {
         expect(response?.headers.get("location")).toBe(`${SITE_URL}${target.pathname}?utm_source=x${target.hash}`);
       }
     }
-    const routes = sitemapRoutes([], []);
+    const routes = sitemapRoutes([]);
     for (const from of Object.keys(expected).filter((route) => route !== "/")) expect(routes).not.toContain(from);
     expect(canonicalRedirect(requestTo(`${SITE_URL}${WORKSHOP_ROUTE}`))).toBeNull();
+    for (const to of new Set(Object.values(expected))) expect(canonicalRedirect(requestTo(new URL(to, SITE_URL).href))).toBeNull();
   });
 
   it("serves no page at a retired route, so only the worker redirect answers there", async () => {
@@ -724,7 +608,7 @@ describe("site routes", () => {
 
   it("ships no setup fee, waiver or ai coding claim in the built public HTML", async () => {
     const publicApp = await createApp(await buildAppConfig({ previewDrafts: false }));
-    const routes = sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles());
+    const routes = sitemapRoutes(await loadAllArticles());
     expect(routes.length).toBeGreaterThan(0);
     for (const route of [...routes, ...NOINDEX_ROUTES]) {
       const html = decodeEntities(await text(await publicApp.handle("GET", route))).toLowerCase();
@@ -740,15 +624,10 @@ describe("site routes", () => {
     expect(leadClaimsOnFrontEndOnlyClients("i was tech lead on holt. i was a front-end engineer on blackstone.")).toEqual([]);
 
     const publicApp = await createApp(await buildAppConfig({ previewDrafts: false }));
-    const preview = await createApp(await buildAppConfig({ previewDrafts: true }));
-    const studies = await loadAllCaseStudies();
-    const publicRoutes = [...sitemapRoutes(studies, await loadAllArticles()), ...NOINDEX_ROUTES];
-    const pages = [
-      ...publicRoutes.map((route) => ({ app: publicApp, route })),
-      ...studies.map((study) => ({ app: preview, route: study.route })),
-    ];
-    for (const { app: site, route } of pages) {
-      const html = await text(await site.handle("GET", route));
+    const publicRoutes = [...sitemapRoutes(await loadAllArticles()), ...NOINDEX_ROUTES];
+    expect(publicRoutes.length).toBeGreaterThan(0);
+    for (const route of publicRoutes) {
+      const html = await text(await publicApp.handle("GET", route));
       expect({ route, claims: leadClaimsOnFrontEndOnlyClients(visibleAndAttributeText(html)) }).toEqual({ route, claims: [] });
     }
   });
@@ -1070,11 +949,11 @@ describe("site check form", () => {
     expect(html).toContain(LIST_NEXT_TITLE);
     for (const step of LIST_NEXT_STEPS) expect(html).toContain(step);
     expect(html).toContain('<meta name="robots" content="noindex, follow"');
-    expect(sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles())).not.toContain(CHECK_SENT_ROUTE);
+    expect(sitemapRoutes(await loadAllArticles())).not.toContain(CHECK_SENT_ROUTE);
   });
 
   it("ships no client script on any page but the Turnstile script on the form page, the error page included", async () => {
-    const routes = [...siteRoutes(await loadAllCaseStudies(), await loadArticles(false), false), CHECK_SENT_ROUTE];
+    const routes = [...siteRoutes(await loadArticles(false)), CHECK_SENT_ROUTE];
     expect(routes).toContain(WORKSHOP_ROUTE);
     for (const route of routes) {
       const html = await text(await app.handle("GET", route));
@@ -1295,12 +1174,12 @@ describe("privacy page", () => {
     expect(html).toContain(PRIVACY_LEDE);
     expect(html).toContain(PRIVACY_DESCRIPTION);
     for (const section of PRIVACY_SECTIONS) expect(html).toContain(section.title);
-    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
+    for (const phrase of ["cloudflare", "google ads", "no ad cookies", "turnstile", CALL_BOOKING_HOST, `mailto:${CONTACT_EMAIL}`]) expect(html).toContain(phrase);
     const footer = html.slice(html.indexOf("<footer"));
     expect(footer).toContain(`href="${PRIVACY_ROUTE}"`);
     const form = decodeEntities(await text(await app.handle("GET", WORKSHOP_ROUTE)));
     expect(form.slice(form.indexOf("<form"), form.indexOf("</form>"))).toContain(`href="${PRIVACY_ROUTE}"`);
-    expect(sitemapRoutes(await loadAllCaseStudies(), await loadAllArticles())).toContain(PRIVACY_ROUTE);
+    expect(sitemapRoutes(await loadAllArticles())).toContain(PRIVACY_ROUTE);
   });
 });
 

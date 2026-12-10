@@ -1,4 +1,4 @@
-import { howHref, listHref, SITE_HOST, SITE_URL, WORKSHOP_ROUTE, WWW_HOST } from "./site";
+import { ABOUT_ROUTE, howHref, listHref, SITE_HOST, SITE_URL, WORKSHOP_ROUTE, WWW_HOST } from "./site";
 
 const MOVED_PERMANENTLY = 301;
 
@@ -13,6 +13,15 @@ export const RETIRED_ROUTES: Readonly<Record<string, string>> = {
   "/services/squarespace-wix-help": WORKSHOP_ROUTE,
   "/orange-county": "/",
   "/process": howHref(),
+  "/work": ABOUT_ROUTE,
+  "/work/request": ABOUT_ROUTE,
+  "/work/stanford-ecorner": ABOUT_ROUTE,
+  "/work/blackstone": ABOUT_ROUTE,
+  "/work/holt-international": ABOUT_ROUTE,
+  "/agents": "/",
+  "/agents/sent": "/",
+  "/agents/kit": "/",
+  "/agents/teardown": "/",
 };
 
 function needsCanonicalHost(url: URL): boolean {

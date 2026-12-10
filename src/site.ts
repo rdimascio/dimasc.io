@@ -25,20 +25,18 @@ export function canonicalUrl(route: string): string {
 
 export const WORKSHOP_ROUTE = "/workshop";
 export const CHECK_SENT_ROUTE = "/check/sent";
-export const GRID_ROUTES = ["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE] as const;
+export const ARTICLES_ROUTE = "/articles";
+export const GRID_ROUTES = ["/", WORKSHOP_ROUTE, CHECK_SENT_ROUTE, ABOUT_ROUTE, PRIVACY_ROUTE] as const;
+export const GRID_FONT_PATHS = [...GRID_ROUTES, ARTICLES_ROUTE, `${ARTICLES_ROUTE}/*`] as const;
 export const HOME_TOWN = "Anaheim Hills";
 export const HOME_STATE = "California";
 export const HOME_PLACE = `${HOME_TOWN}, ${HOME_STATE}`;
 
 export const CALL_MINUTES = 30;
-export const CALL_PLACE = "Zoom";
+export const CALL_PLACE = "Google Meet";
 export const CALL_PRICE = "Free";
-export const CALL_BOOKING_URL: string | null = null;
-export const CALL_EMAIL_SUBJECT = "Free call";
-
-export function callHref(): string {
-  return CALL_BOOKING_URL ?? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(CALL_EMAIL_SUBJECT)}`;
-}
+export const CALL_BOOKING_HOST = "macro.com";
+export const CALL_BOOKING_URL = `https://${CALL_BOOKING_HOST}/app/book/fff6724e-3451-531c-89d4-a4cf94ba2161/workflow-call`;
 export const WORKSHOP_NAME = "The workshop";
 export const WORKSHOP_HOURS = 2;
 export const WORKSHOP_PRICE_USD = 97;
@@ -90,18 +88,7 @@ export const STUDIO_OG_IMAGE: OgImage = {
   alt: OG_IMAGE_ALT,
 };
 
-export const AGENTS_OG_IMAGE_SCALE = 2;
-export const AGENTS_OG_IMAGE_MAX_BYTES = 1024 * 1024;
-
-export const AGENTS_OG_IMAGE: OgImage = {
-  path: "/og-agents.png",
-  source: "assets/og-agents.png",
-  width: 1200 * AGENTS_OG_IMAGE_SCALE,
-  height: 627 * AGENTS_OG_IMAGE_SCALE,
-  alt: "Your senior engineer. For apps with paying users, by subscription.",
-};
-
-export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE, AGENTS_OG_IMAGE];
+export const OG_IMAGES: readonly OgImage[] = [STUDIO_OG_IMAGE];
 
 export const STUDIO_FONTS = ["/fonts/Geist-Variable.woff2", "/fonts/InstrumentSerif-Italic.woff2"] as const;
 export const GRID_FONTS = ["/fonts/HankenGrotesk-Variable.woff2", "/fonts/DMMono-Regular.woff2"] as const;
@@ -117,7 +104,7 @@ export const HEADERS_FILE = [
   `  Strict-Transport-Security: max-age=${ONE_YEAR_SECONDS}; includeSubDomains`,
   "  X-Content-Type-Options: nosniff",
   ...STUDIO_FONTS.map(fontPreload),
-  ...GRID_ROUTES.flatMap((route) => [route, "  ! Link", ...GRID_FONTS.map(fontPreload)]),
+  ...GRID_FONT_PATHS.flatMap((path) => [path, "  ! Link", ...GRID_FONTS.map(fontPreload)]),
   ...IMMUTABLE_PATHS.flatMap((path) => [path, `  Cache-Control: public, max-age=${ONE_YEAR_SECONDS}, immutable`]),
   ...[`${SHOP_ROUTE_PREFIX}/*`, `/${SHOP_ASSET_DIR}/*`].flatMap((path) => [path, `  ${SHOP_ROBOTS_HEADER}`]),
   "",

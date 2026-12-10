@@ -1,24 +1,24 @@
 ---
-company: "luxury presence"
+company: "Luxury Presence"
 url: "https://www.luxurypresence.com"
-description: "luxury presence makes websites and marketing tools for real estate agents. i started as a ui tech lead and grew into platform + developer tooling work."
-period: "may 2022 – dec 2024"
+description: "Luxury Presence makes websites and marketing tools for real estate agents. I started as a UI tech lead and grew into platform and developer tooling work."
+period: "May 2022 – Dec 2024"
 current: false
 order: 2
 roles:
-  - title: "senior software engineer ii, developer experience"
+  - title: "Senior software engineer II, developer experience"
     points:
-      - "built command-line tools so engineers could run the services on their own laptops w/ docker."
-      - "worked on throwaway test environments for each feature."
-  - title: "senior software engineer, fullstack"
+      - "Built command-line tools so engineers could run the services on their own laptops with Docker."
+      - "Worked on throwaway test environments for each feature."
+  - title: "Senior software engineer, fullstack"
     points:
-      - "worked on the next.js platform behind its agent websites."
-      - "added playwright tests + load tests to deploys."
-  - title: "software engineer, frontend"
+      - "Worked on the Next.js platform behind its agent websites."
+      - "Added Playwright tests and load tests to deploys."
+  - title: "Software engineer, frontend"
     points:
-      - "worked on the move from ruby on rails to next.js + typescript."
-      - "worked on the ui component library + design system."
-  - title: "senior ui engineer, tech lead"
+      - "Worked on the move from Ruby on Rails to Next.js and TypeScript."
+      - "Worked on the UI component library and design system."
+  - title: "Senior UI engineer, tech lead"
     points:
-      - "tech lead on the mls home search app."
+      - "Tech lead on the MLS home search app."
 ---
